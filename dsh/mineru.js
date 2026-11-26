@@ -78,14 +78,14 @@ export function parseJob(job, { token } = {}) {
 const NUM = /^[<>≥≤]?\s*[+-]?\d+(?:\.\d+)?$/
 
 export const METRIC_DICT = [
-  { code: 'HEMOGLOBIN', names: ['血红蛋白', 'Hb', 'HGB', 'HEMOGLOBIN'] },
-  { code: 'FERRITIN', names: ['血清铁蛋白', '铁蛋白', 'SF', 'Ferritin', 'FERRITIN'] },
-  { code: 'D_DIMER', names: ['D-二聚体', 'D二聚体', 'D-Dimer', 'D_DIMER'] },
-  { code: 'FIBRINOGEN', names: ['纤维蛋白原', '血浆纤维蛋白原', 'FIB', 'FIBRINOGEN'] },
-  { code: 'SIROLIMUS_TROUGH', names: ['西罗莫司谷浓度', '雷帕霉素谷浓度', '西罗莫司全血谷浓度', 'Sirolimus', 'SIROLIMUS_TROUGH'] },
-  { code: 'TRIGLYCERIDES', names: ['空腹甘油三酯', '甘油三酯', 'TG', 'TRIGLYCERIDES'] },
-  { code: 'GI_LESION_COUNT', names: ['消化道病灶数', '胃肠道病灶总数', '内镜病灶总数', 'GI_LESION_COUNT'] },
-  { code: 'GI_BLEED_SCORE', names: ['消化道出血评分', '便潜血出血评分', 'GI_BLEED_SCORE'] },
+  { code: 'DAILY_SPASM_CLUSTERS', names: ['每日痉挛串数', '痉挛串数', '成串痉挛', 'DAILY_SPASM_CLUSTERS'] },
+  { code: 'BASED_EEG_SCORE', names: ['BASED脑电图评分', 'BASED评分', 'BASED', 'BASED_EEG_SCORE'] },
+  { code: 'SYSTOLIC_BP', names: ['收缩压', '安静收缩压', 'SBP', 'SYSTOLIC_BP'] },
+  { code: 'FASTING_GLUCOSE', names: ['空腹血糖', '血糖', 'FBG', 'GLU', 'FASTING_GLUCOSE'] },
+  { code: 'SERUM_POTASSIUM', names: ['血清钾', '血钾', 'K+', 'Potassium', 'SERUM_POTASSIUM'] },
+  { code: 'VGB_DAILY_DOSE', names: ['氨己烯酸日剂量', '氨己烯酸', '喜保宁', 'Vigabatrin', 'VGB_DAILY_DOSE'] },
+  { code: 'ASM_TROUGH_LEVEL', names: ['伴随抗癫痫药谷浓度', '抗癫痫药谷浓度', '左乙拉西坦谷浓度', '丙戊酸谷浓度', 'ASM_TROUGH_LEVEL'] },
+  { code: 'DEV_DQ_SCORE', names: ['发育商', '里程碑评分', 'Gesell发育商', 'DQ', 'DEV_DQ_SCORE'] },
 ]
 
 export function parseLocalText(text, { dateHint } = {}) {

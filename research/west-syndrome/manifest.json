@@ -1,39 +1,51 @@
 {
   "slug": "west-syndrome",
+  "disease": "West Syndrome / Infantile Epileptic Spasms Syndrome (IESS)",
+  "diseaseZh": "West 综合征 / 婴儿癫痫痉挛综合征（IESS · 罕见病 #86 / 国家目录 #509）",
+  "source": "ClinicalTrials.gov API v2",
   "snapshotDate": "2026-11-26",
+  "retrievedAt": "2026-11-26T00:00:00.000Z",
   "recordCount": 35,
+  "dbCount": 35,
+  "sourceStatusRows": 3,
   "chinaSiteCount": 0,
   "sourceStatuses": [
     {
       "id": "ctgov-is",
+      "source_id": "ctgov-is",
       "query": "Infantile Spasms",
+      "state": "ok",
       "totalCount": 49,
       "fetched": 40,
       "kept": 33
     },
     {
       "id": "ctgov-west",
+      "source_id": "ctgov-west",
       "query": "West Syndrome",
+      "state": "ok",
       "totalCount": 108,
       "fetched": 40,
       "kept": 0
     },
     {
       "id": "ctgov-iess",
+      "source_id": "ctgov-iess",
       "query": "Epileptic Spasms / IESS",
+      "state": "ok",
       "totalCount": 15,
       "fetched": 15,
       "kept": 2
     }
   ],
   "files": {
-    "jsonl": {
+    "trials.jsonl": {
       "path": "research/west-syndrome/trials.jsonl",
-      "sha256": "c6f5348a332342192e6427ff8dc89e2ee25e5204adedf46f1caa82dff94a24be"
+      "sha256": "f751da08d9c71df9d098a64dd35bd02f9466a92bfc18349880c224f8d52ea20b"
     },
-    "sqlite": {
+    "trials.sqlite": {
       "path": "research/west-syndrome/trials.sqlite",
-      "sha256": "d864f094b23378a717918320e24f99fba9a2c83f35213cc355102a2a7f1a58c5"
+      "sha256": "b1d09bcea6f774213fd5c861bcf2cfca701384e921fdd00e323166ee20d6712d"
     }
   }
 }

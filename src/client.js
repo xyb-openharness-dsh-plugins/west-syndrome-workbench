@@ -14,10 +14,10 @@ const isForbiddenDir = (dir) => HOME_EXACT.test(dir) || FORBIDDEN_DIR.test(dir)
 export const META = {
   title: '小痉宝 WestPal · West 综合征 / 婴儿癫痫痉挛工作台',
   panelTitle: '小痉宝 WestPal · West 综合征 / 婴儿癫痫痉挛工作台',
-  icon: '蓝',
+  icon: '痉',
   repository: 'https://github.com/xyb-openharness-dsh-plugins/west-syndrome-workbench',
-  description: 'West 综合征 / 婴儿癫痫痉挛（BRBNS · 小痉宝 WestPal · 罕见病 #10 / 国家《第一批罕见病目录》#57）患者与照护者的本机优先工作台：皮肤与胃肠道静脉畸形分布及病灶组织 TEK(TIE2) 体细胞双突变原话记录、血红蛋白/铁蛋白/D-二聚体/纤维蛋白原/西罗莫司谷浓度/甘油三酯/消化道病灶数/出血评分 4 组 8 项指标与一图秀、西罗莫司/消化内镜硬化套扎/保肠外科/补铁输血与 LIC 凝血防线专护。',
-  audience: 'BRBNS（West 综合征 / 婴儿癫痫痉挛 / Bean 综合征）患儿家长与成人患者本人及授权照护者，覆盖基因检测、内镜/靶向随访到多学科长程照护',
+  description: 'West 综合征 / 婴儿癫痫痉挛综合征（IESS · 小痉宝 WestPal · 罕见病 #86 / 国家目录 #509）患儿父母与照护者的本机优先工作台：病因基因（TSC1/TSC2、CDKL5、STXBP1、ARX、HIE）与清醒+睡眠 V-EEG 报告原话记录、每日痉挛串数/BASED 脑电图评分/收缩压/空腹血糖/血清钾/氨己烯酸日剂量/伴随抗癫痫药谷浓度/发育商 4 组 8 项指标与一图秀、ACTH/泼尼松龙/氨己烯酸/生酮饮食与 14 天早期窗口/四防安全/ERG 与 MRI 专护。',
+  audience: 'West 综合征 / 婴儿癫痫痉挛综合征（IESS）患儿父母与家庭照护者，覆盖 14 天黄金治疗窗、V-EEG BASED 随访、激素与氨己烯酸安全监测及神经发育追赶',
   requirements: '本机数据整理；仅回顾不解读，不做诊断、不推算分型、不推荐用药。',
   author: '小痉宝社区贡献者',
 }
@@ -35,8 +35,8 @@ const AGENT_MAX = Number(AGENT.max)
 const AGENT_STEP = Number(AGENT.step || 0.02)
 const NARROW_BELOW = 760
 const DRAWER_MAX = 520
-const WIDTH_KEY = 'brbns.agent-pane.v1'
-const DRAFT_KEY = 'brbns.agent-drafts.v1'
+const WIDTH_KEY = 'west.agent-pane.v1'
+const DRAFT_KEY = 'west.agent-drafts.v1'
 
 const clampWidth = (value) => {
   const n = Number(value)
@@ -163,9 +163,9 @@ export function buildPanel(React, layout, host) {
 
   function onboardingPrompt() {
     return [
-      '你正在协助我使用「小痉宝 WestPal · West 综合征 / 婴儿癫痫痉挛（BRBNS）工作台」。它只整理本机公开记录，不做诊断、不推算分型、不推荐用药。',
-      '里面是我自己记录的皮肤与胃肠道静脉畸形分布、病灶组织 TEK(TIE2) 体细胞双突变原话、血红蛋白/铁蛋白/D-二聚体/纤维蛋白原/西罗莫司谷浓度/甘油三酯/消化道病灶数/出血评分 4 组 8 项核心指标、西罗莫司/内镜硬化套扎/保肠外科/补铁输血与 LIC 抗凝历程及复诊问题清单。',
-      '请帮我把公开记录整理成复诊沟通用语；没有记录的内容请写“没有”，严禁推测或复述私密记录。',
+      '你正在协助我使用「小痉宝 WestPal · West 综合征 / 婴儿癫痫痉挛综合征（IESS）工作台」。它只整理本机公开记录，不做诊断、不推算分型、不推荐用药。',
+      '里面是我自己记录的病因与基因分型（TSC1/TSC2、CDKL5、STXBP1、ARX、HIE）原话、清醒+睡眠 V-EEG BASED 评分与头颅 MRI 报告、每日痉挛串数/BASED 评分/收缩压/空腹血糖/血清钾/氨己烯酸日剂量/伴随抗癫痫药谷浓度/发育商 4 组 8 项核心指标、ACTH/大剂量泼尼松龙/氨己烯酸/生酮饮食历程、四防与活疫苗禁忌专护及复诊问题清单。',
+      '请帮我把公开记录整理成小儿神经科复诊沟通用语；没有记录的内容请写“没有”，严禁推测或复述私密记录。',
     ].join('\n')
   }
 
@@ -334,12 +334,12 @@ export function buildPanel(React, layout, host) {
         if (!data || typeof data !== 'object') return
         if (!frameRef.current || event.source !== frameRef.current.contentWindow) return
         if (event.origin !== window.location.origin) return
-        if (data.type === 'brbns:open-external' && typeof data.url === 'string' && /^https:\/\//.test(data.url)) {
+        if (data.type === 'west:open-external' && typeof data.url === 'string' && /^https:\/\//.test(data.url)) {
           try { window.open(data.url, '_blank', 'noopener,noreferrer') } catch {}
           return
         }
-        if (data.type === 'brbns:agent-open' || data.type === 'agent-open') { void openAgent(); return }
-        if (data.type !== 'brbns:agent-draft' && data.type !== 'agent-draft') return
+        if (data.type === 'west:agent-open' || data.type === 'agent-open') { void openAgent(); return }
+        if (data.type !== 'west:agent-draft' && data.type !== 'agent-draft') return
         const prompt = typeof (data.prompt || data.text) === 'string' ? String(data.prompt || data.text).trim() : ''
         if (prompt) void deliverRef.current?.(prompt.slice(0, 8000))
       }

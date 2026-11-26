@@ -45,7 +45,7 @@ export function injectTokens(text, { apiBase = '', version = '', displayVersion 
     .replace(/__BUILD_DATE__/g, buildDate)
 }
 
-const UI_MOUNTS = ['/brbns', '/api/west-syndrome', '/api/west-syndrome/ui', '/west-syndrome/ui']
+const UI_MOUNTS = ['/west-syndrome', '/api/west-syndrome', '/api/west-syndrome/ui', '/west-syndrome/ui']
 const SORTED_UI_MOUNTS = [...UI_MOUNTS].sort((a, b) => b.length - a.length)
 
 function stripMount(pathname) {

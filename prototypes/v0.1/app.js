@@ -1,20 +1,20 @@
-/* 小痉宝 WestPal · West 综合征 / 婴儿癫痫痉挛（IESS / West 综合征 · 罕见病 #86 / 国家目录 #509）交互工作台
+/* 小痉宝 WestPal · West 综合征 / 婴儿癫痫痉挛综合征（IESS · 罕见病 #86 / 国家目录 #509）交互工作台
  * 一图秀采用全期独立归一化平滑曲线、顶部独立治疗泳道与 194px 3D 翻转指标卡；
- * 消化道出血与便潜血评分（BASED_EEG_SCORE，0–4 分）在一图秀仅画离散圆点不连线；
+ * BASED 脑电图评分（BASED_EEG_SCORE，0–5 分）在一图秀仅画离散圆点不连线；
  * 私密记录（is_private=1）通过 filterPublicRecords 在看板摘要、导出、AI 上下文三出口代码级隔离。
  */
 ;(function (global) {
   'use strict'
 
-  var APP_INFO = { version: 'v0.1.0', build: '2026-11-25' }
+  var APP_INFO = { version: 'v0.1.1', build: '2026-11-26' }
 
   var PAGES = [
     ['dashboard', '看板', ['overview', 'alerts']],
     ['metrics', '核心指标', ['cards', 'table', 'manage']],
     ['timeline', '病情一图秀', ['chart', 'tracks']],
-    ['treatment', '病因脑电与治疗', ['genetics', 'gi_endoscopy', 'regimen_plan']],
-    ['care', '专科随访与专护', ['gi_bleed', 'lic_coag', 'sirolimus_tdm', 'iron_transfusion']],
-    ['trials', '临床研究', ['match', 'search', 'saved']],
+    ['treatment', '病因脑电与治疗', ['genetics', 'eeg_mri', 'regimen_plan']],
+    ['care', '激素与氨己烯酸专护', ['spasm_log', 'acth_safety', 'vgb_vision', 'dev_milestone']],
+    ['trials', '临床试验', ['match', 'search', 'saved']],
     ['records', '资料与报告', ['docs', 'mineru', 'candidates']],
     ['visits', '复诊与私密', ['prep', 'feelings', 'hospitals']],
     ['settings', '本机设置', ['workspace', 'mineru', 'snapshot']]
@@ -22,19 +22,19 @@
 
   var SUB_LABELS = {
     overview: '总览与状态卡',
-    alerts: '近期变动与急诊安全预警',
+    alerts: '14 天窗口与安全预警',
     cards: '4 组 8 项翻转卡',
-    table: '完整贫血、凝血、TDM 与内镜明细表',
+    table: '完整痉挛、脑电、激素安全与发育明细表',
     manage: '录入与指标管理',
     chart: '多指标一图秀',
-    tracks: 'BASED 脑电图与痉挛发作轨',
-    genetics: '皮肤/胃肠道病灶与 TEK 双突变原话',
-    gi_endoscopy: '胶囊/双气囊小肠镜病灶评估',
-    regimen_plan: '氨己烯酸 / ACTH / 内镜硬化 / 保肠外科 / 补铁历程',
-    gi_bleed: '消化道出血与小肠套叠急腹症预警',
-    lic_coag: 'LIC 凝血与围内镜 LMWH 桥接防线',
-    sirolimus_tdm: '空腹血糖、血脂与禁活疫苗专护',
-    iron_transfusion: '补铁方案与红细胞输注支持',
+    tracks: 'BASED 脑电图评分离散轨',
+    genetics: '病因基因（TSC1/TSC2/CDKL5/STXBP1/HIE）原话',
+    eeg_mri: '清醒+睡眠 V-EEG 与头颅 MRI 评估',
+    regimen_plan: 'ACTH / 泼尼松龙 / 氨己烯酸 / 生酮饮食历程',
+    spasm_log: '觉醒期成串痉挛与家庭视频日志',
+    acth_safety: 'ACTH 四防线与禁减毒活疫苗卡',
+    vgb_vision: '氨己烯酸视网膜 ERG 与 MRI 监测',
+    dev_milestone: '神经发育商与追视/大运动里程碑',
     match: '三要素与粗筛匹配',
     search: '全库快照检索',
     saved: '已收藏试验',
@@ -43,7 +43,7 @@
     candidates: '待核对候选队列',
     prep: '复诊问题与导出',
     feelings: '私密记录区',
-    hospitals: '就诊医院与团队',
+    hospitals: '就诊医院与多学科团队',
     workspace: '本机安全资料目录',
     snapshot: '临床试验快照状态'
   }
@@ -58,12 +58,12 @@
     'timeline/chart',
     'timeline/tracks',
     'treatment/genetics',
-    'treatment/gi_endoscopy',
+    'treatment/eeg_mri',
     'treatment/regimen_plan',
-    'care/gi_bleed',
-    'care/lic_coag',
-    'care/sirolimus_tdm',
-    'care/iron_transfusion',
+    'care/spasm_log',
+    'care/acth_safety',
+    'care/vgb_vision',
+    'care/dev_milestone',
     'trials/match',
     'trials/search',
     'trials/saved',
@@ -110,8 +110,9 @@
   function countPrivateRecords(prof) {
     if (!prof) return 0
     var buckets = [
-      prof.feelings, prof.labs, prof.giBleedLogs, prof.licCoagLogs,
-      prof.sirolimusTdmLogs, prof.ironTransfusionLogs, prof.visitPrep, prof.reports, prof.docs
+      prof.feelings, prof.labs, prof.spasmClusterLogs, prof.acthSteroidSafetyLogs,
+      prof.vigabatrinVisionLogs, prof.devMilestoneLogs, prof.eegMriAssessments,
+      prof.visitPrep, prof.reports, prof.docs
     ]
     var n = 0
     buckets.forEach(function (list) {
@@ -138,7 +139,7 @@
     largeFont: false,
     range: 'all',
     zoom: 100,
-    sel: ["DAILY_SPASM_CLUSTERS","SYSTOLIC_BP","SERUM_POTASSIUM","BASED_EEG_SCORE"],
+    sel: ['DAILY_SPASM_CLUSTERS', 'BASED_EEG_SCORE', 'SYSTOLIC_BP', 'DEV_DQ_SCORE'],
     showEpisodes: true,
     flipped: {},
     pinnedPoint: null,
@@ -153,12 +154,12 @@
     mineruMasked: '',
     mineruJobs: [],
     mineruCandidates: [
-      { id: 'cand-1', target: 'lab', metricKey: 'DAILY_SPASM_CLUSTERS', date: '2026-11-23', value: 129, unit: 'g/L', source: '血常规与铁代谢复查单.pdf', note: '待人工核对后写入本机库' },
-      { id: 'cand-2', target: 'lab', metricKey: 'VGB_DAILY_DOSE', date: '2026-11-23', value: 2.68, unit: 'g/L', source: '凝血功能定量报告.pdf', note: '待核对 Clauss 法同院同法' }
+      { id: 'cand-1', target: 'lab', metricKey: 'BASED_EEG_SCORE', date: '2026-11-24', value: 2, unit: '分', source: '4小时清醒+睡眠V-EEG复查报告.pdf', note: '待人工核对 BASED 评分后写入本机库' },
+      { id: 'cand-2', target: 'lab', metricKey: 'SERUM_POTASSIUM', date: '2026-11-24', value: 4.15, unit: 'mmol/L', source: '儿科电解质与血糖复查单.pdf', note: '待核对同院检验单单位后入库' }
     ]
   }
 
-  function data() { return global.DEMO_DATA || { TODAY: '2026-11-25', METRIC_GROUPS: [], METRIC_DEFS: [], TRIAL_SAMPLES: [], profiles: [] } }
+  function data() { return global.DEMO_DATA || { TODAY: '2026-11-26', METRIC_GROUPS: [], METRIC_DEFS: [], TRIAL_SAMPLES: [], profiles: [] } }
   function profiles() { return data().profiles || [] }
   function curProfile() {
     var list = profiles()
@@ -188,7 +189,7 @@
   }
 
   function sendDraftToAgent(text) {
-    var payload = { type: 'brbns:agent-draft', text: String(text || '').trim() }
+    var payload = { type: 'west:agent-draft', text: String(text || '').trim() }
     try {
       if (window.parent && window.parent !== window) {
         window.parent.postMessage(payload, '*')
@@ -211,7 +212,7 @@
       return String(a.date).localeCompare(String(b.date))
     })
     if (!rangeKey || rangeKey === 'all' || !list.length) return list
-    var end = Date.parse((data().TODAY || '2026-11-25') + 'T00:00:00')
+    var end = Date.parse((data().TODAY || '2026-11-26') + 'T00:00:00')
     var days = rangeKey === '3m' ? 92 : rangeKey === '6m' ? 185 : 366
     return list.filter(function (l) {
       var t = Date.parse(l.date + 'T00:00:00')
@@ -250,7 +251,7 @@
       return '<option value="' + esc(item.id) + '"' + (item.id === state.profileId ? ' selected' : '') + '>' + esc(item.name) + mark + '</option>'
     }).join('')
     if (meta && p) {
-      meta.textContent = (p.meta || 'West 综合征随访档案') + (p.ageYears != null ? ' · ' + p.ageYears + '岁' : '')
+      meta.textContent = p.meta || 'West 综合征 / IESS 随访档案'
     }
   }
 
@@ -285,15 +286,19 @@
   function shortTitleOf(def) {
     var map = {
       DAILY_SPASM_CLUSTERS: '每日痉挛串数',
+      BASED_EEG_SCORE: 'BASED 评分',
       SYSTOLIC_BP: '收缩压',
+      FASTING_GLUCOSE: '空腹血糖',
       SERUM_POTASSIUM: '血清钾',
       VGB_DAILY_DOSE: 'VGB 日剂量',
-      FASTING_GLUCOSE: '空腹血糖',
       ASM_TROUGH_LEVEL: 'ASM 谷浓度',
-      DEV_DQ_SCORE: '发育商 DQ',
-      BASED_EEG_SCORE: 'BASED 评分'
+      DEV_DQ_SCORE: '发育商 DQ'
     }
-    return map[def.key] || def.title
+    return map[def.key] || def.shortTitle || def.title
+  }
+
+  function isDiscrete(def) {
+    return Boolean(def && (def.discrete || def.chartMode === 'discrete_node' || def.chartMode === 'dots'))
   }
 
   function metricCardHtml(prof, def) {
@@ -317,27 +322,27 @@
 
     var badge = ''
     if (latest && def.key === 'DAILY_SPASM_CLUSTERS') {
-      badge = latest.value < 80 ? '<span class="tag warn">&lt; 80 重度贫血</span>' : (latest.value >= 120 ? '<span class="tag ok">参考窗内</span>' : '<span class="tag warn">轻中度贫血</span>')
+      badge = latest.value === 0 ? '<span class="tag ok">0 串 · 临床无发作</span>' : '<span class="tag warn">≥1 串 · 活动期关注</span>'
+    } else if (latest && def.key === 'BASED_EEG_SCORE') {
+      badge = latest.value >= 4 ? '<span class="tag warn">≥4 分 高度失律</span>' : (latest.value <= 2 ? '<span class="tag ok">≤2 分 脑电改善</span>' : '<span class="tag">3 分 中度放电</span>')
     } else if (latest && def.key === 'SYSTOLIC_BP') {
-      badge = latest.value < 15 ? '<span class="tag warn">&lt; 15 缺铁红线</span>' : (latest.value >= 30 ? '<span class="tag ok">血压平稳</span>' : '<span class="tag">储备偏低</span>')
-    } else if (latest && def.key === 'SERUM_POTASSIUM') {
-      badge = latest.value > 5.0 ? '<span class="tag warn">&gt; 5.0 高活动 LIC</span>' : (latest.value <= 0.5 ? '<span class="tag ok">参考窗内</span>' : '<span class="tag">慢性 LIC</span>')
-    } else if (latest && def.key === 'VGB_DAILY_DOSE') {
-      badge = latest.value < 1.0 ? '<span class="tag warn">&lt; 1.0 消耗红线</span>' : (latest.value >= 2.0 ? '<span class="tag ok">参考窗内</span>' : '<span class="tag warn">偏低警戒</span>')
+      badge = latest.value >= 120 ? '<span class="tag warn">≥120 急诊红旗</span>' : (latest.value > 105 ? '<span class="tag warn">&gt;105 激素高血压</span>' : '<span class="tag ok">70–100 参考窗</span>')
     } else if (latest && def.key === 'FASTING_GLUCOSE') {
-      badge = latest.value > 20.0 ? '<span class="tag warn">&gt; 20 毒性红线</span>' : (latest.value >= 5.0 && latest.value <= 15.0 ? '<span class="tag ok">5–15 目标窗</span>' : '<span class="tag">窗外关注</span>')
+      badge = latest.value > 7.0 ? '<span class="tag warn">&gt;7.0 激素高血糖</span>' : (latest.value < 3.3 ? '<span class="tag warn">&lt;3.3 低血糖红旗</span>' : '<span class="tag ok">3.9–6.1 参考窗</span>')
+    } else if (latest && def.key === 'SERUM_POTASSIUM') {
+      badge = latest.value <= 3.0 ? '<span class="tag warn">≤3.0 低钾危象</span>' : (latest.value < 3.5 ? '<span class="tag warn">&lt;3.5 低钾预警</span>' : '<span class="tag ok">3.5–5.3 参考窗</span>')
+    } else if (latest && def.key === 'VGB_DAILY_DOSE') {
+      badge = latest.value === 0 ? '<span class="tag">未用药</span>' : '<span class="tag ok">维持随访 · 查 ERG</span>'
     } else if (latest && def.key === 'ASM_TROUGH_LEVEL') {
-      badge = latest.value > 5.6 ? '<span class="tag warn">&gt; 5.60 防胰腺炎</span>' : (latest.value <= 1.7 ? '<span class="tag ok">参考窗内</span>' : '<span class="tag">轻中度升高</span>')
+      badge = latest.value >= 10 && latest.value <= 100 ? '<span class="tag ok">谷浓度参考窗</span>' : '<span class="tag warn">窗外关注</span>'
     } else if (latest && def.key === 'DEV_DQ_SCORE') {
-      badge = latest.value > 20 ? '<span class="tag warn">&gt; 20 弥漫多发</span>' : (latest.value === 0 ? '<span class="tag ok">无可视残留</span>' : '<span class="tag">负荷随访中</span>')
-    } else if (def.chartMode === 'discrete_node') {
-      badge = latest && latest.value >= 3 ? '<span class="tag warn">≥ 3 显性出血</span>' : '<span class="tag">离散评分节点</span>'
+      badge = latest.value >= 85 ? '<span class="tag ok">≥85 正常范围</span>' : (latest.value < 70 ? '<span class="tag warn">&lt;70 发育迟缓关注</span>' : '<span class="tag">追赶随访中</span>')
     } else if (latest) {
       badge = '<span class="tag">已记录</span>'
     }
 
     var spark = ''
-    if (rows.length >= 2 && def.chartMode !== 'discrete_node') {
+    if (rows.length >= 2 && !isDiscrete(def)) {
       var vals = rows.map(function (r) { return Number(r.value) })
       var minV = Math.min.apply(null, vals)
       var maxV = Math.max.apply(null, vals)
@@ -370,43 +375,57 @@
         '</div>' +
         '<div class="flip-face flip-back">' +
           '<div class="fc-head"><strong>' + esc(def.title) + '</strong><span class="fc-hint">↻ 返回</span></div>' +
-          '<p class="fc-ref">' + esc(def.note || '') + (def.ctcaeTerm ? ' · CTCAE: ' + esc(def.ctcaeTerm) : '') + '</p>' +
+          '<p class="fc-ref">' + esc(def.refText || def.note || '') + '</p>' +
           '<ul class="fc-hist">' + historyHtml + '</ul>' +
         '</div>' +
       '</div>' +
     '</div>'
   }
 
+  function etiologyLabel(cat) {
+    var map = {
+      structural_genetic_tsc: '结构性-遗传性（TSC 结节性硬化）',
+      genetic_dee: '早发遗传性 DEE（CDKL5/STXBP1/ARX）',
+      acquired_hie: '获得性围产期结构性脑损伤（HIE）',
+      metabolic: '先天代谢病因排查',
+      unknown: '病因待查（MRI/WES 随访）'
+    }
+    return map[cat] || cat || '待补充'
+  }
+
   function renderDashboard(prof, sub) {
-    var today = data().TODAY || '2026-11-25'
+    var today = data().TODAY || '2026-11-26'
     var anchorDays = dayDiff(prof.anchorDate, today)
     var privCount = countPrivateRecords(prof)
     var publicLabs = filterPublicRecords(prof.labs)
-    var hb = labsFor(prof, 'DAILY_SPASM_CLUSTERS', 'all').pop()
-    var fer = labsFor(prof, 'SYSTOLIC_BP', 'all').pop()
-    var ddimer = labsFor(prof, 'SERUM_POTASSIUM', 'all').pop()
-    var fib = labsFor(prof, 'VGB_DAILY_DOSE', 'all').pop()
-    var trough = labsFor(prof, 'FASTING_GLUCOSE', 'all').pop()
+    var spasm = labsFor(prof, 'DAILY_SPASM_CLUSTERS', 'all').pop()
+    var based = labsFor(prof, 'BASED_EEG_SCORE', 'all').pop()
+    var bp = labsFor(prof, 'SYSTOLIC_BP', 'all').pop()
+    var pot = labsFor(prof, 'SERUM_POTASSIUM', 'all').pop()
+    var vgb = labsFor(prof, 'VGB_DAILY_DOSE', 'all').pop()
+    var dq = labsFor(prof, 'DEV_DQ_SCORE', 'all').pop()
     var gen = (prof.genetics && prof.genetics[0]) || {}
+    var vax = gen.vaccineGuard || {}
 
     if (sub === 'alerts') {
       var openPrep = filterPublicRecords(prof.visitPrep).filter(function (v) { return !v.answeredOn })
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>近期变动与急诊安全预警</h2><p>仅汇总非私密客观记录，解读与方案调整归消化内镜、血管畸形与血液多学科主诊医生</p></div>' +
+        '<div class="card-head"><div><h2>14 天黄金治疗窗与安全预警</h2><p>仅汇总非私密客观记录，解读与方案调整归小儿神经科及多学科主诊医生</p></div>' +
         '<button type="button" class="btn-primary" data-action="draft-visit">送到 AI 整理</button></div>' +
         '<div class="grid-3">' +
-          '<div class="stat-box"><span>TEK / TIE2 体细胞双突变原话</span><strong>' + esc(gen.sampleSource === 'lesion_tissue_ngs' ? '病灶组织检出' : (gen.sampleSource === 'blood_neg_clinical' ? '外周血阴性·临床确诊' : '待补充')) + '</strong><small>' + esc(gen.tekVariantText ? (gen.tekVariantText + (gen.vafPct != null ? ' · VAF ' + gen.vafPct + '%' : '')) : '病历原文照录 · 系统不推算') + '</small></div>' +
-          '<div class="stat-box"><span>LIC 凝血防线（血清钾 / VGB 日剂量）</span><strong>' + (ddimer ? fmtNum(ddimer.value, 2) + ' μg/mL' : '—') + '</strong><small>VGB 日剂量：' + (fib ? fmtNum(fib.value, 2) + ' g/L' : '—') + '（&lt;1.00 g/L 围操作大出血红线）</small></div>' +
-          '<div class="stat-box"><span>每日痉挛 / 血压与 VGB 剂量</span><strong>' + (hb ? fmtNum(hb.value, 0) + ' g/L' : '—') + '</strong><small>收缩压：' + (fer ? fmtNum(fer.value, 1) + ' mmHg' : '—') + ' · VGB：' + (trough ? fmtNum(trough.value, 1) + ' mmHg' : '未服药') + '</small></div>' +
+          '<div class="stat-box"><span>病因基因与起病治疗窗</span><strong>' + esc(etiologyLabel(gen.etiologyCategory)) + '</strong><small>' + esc(gen.geneVariantText || '病历原文照录 · 系统不推算') + (gen.leadTimeDays != null ? ' · 起病至一线 ' + gen.leadTimeDays + ' 天' : '') + '</small></div>' +
+          '<div class="stat-box"><span>ACTH / 激素四防与活疫苗禁令</span><strong>收缩压 ' + (bp ? fmtNum(bp.value, 0) + ' mmHg' : '—') + '</strong><small>血钾：' + (pot ? fmtNum(pot.value, 2) + ' mmol/L' : '—') + ' · ' + esc(vax.liveVaccineHold ? '激素/停药期严禁接种减毒活疫苗' : '按儿保与神经科评估接种') + '</small></div>' +
+          '<div class="stat-box"><span>电-临床与 VGB 随访摘要</span><strong>' + (spasm ? fmtNum(spasm.value, 0) + ' 串/d' : '—') + ' · BASED ' + (based ? fmtNum(based.value, 0) + ' 分' : '—') + '</strong><small>VGB：' + (vgb ? fmtNum(vgb.value, 0) + ' mg/d' : '未用药') + ' · 发育商 DQ：' + (dq ? fmtNum(dq.value, 0) + ' 分' : '—') + '</small></div>' +
         '</div>' +
-        '<h3 class="sub-h3">待问门诊清单（' + openPrep.length + ' 条）</h3>' +
+        '<h3 class="sub-h3">待问小儿神经门诊清单（' + openPrep.length + ' 条）</h3>' +
         '<ul class="list">' + (openPrep.map(function (v) {
           return '<li><div><strong>' + esc(v.content) + '</strong><small>' + esc(v.sourceRef || '') + ' · ' + esc(v.addedOn || '') + '</small></div></li>'
         }).join('') || '<li class="muted">暂无待问条目</li>') + '</ul>' +
       '</section>'
     }
 
-    var cards = ["DAILY_SPASM_CLUSTERS","BASED_EEG_SCORE","SYSTOLIC_BP","VGB_DAILY_DOSE"].map(function (k) {
+    var dashKeys = (prof.dashKeys && prof.dashKeys.length >= 4) ? prof.dashKeys.slice(0, 4) : ['DAILY_SPASM_CLUSTERS', 'BASED_EEG_SCORE', 'SYSTOLIC_BP', 'DEV_DQ_SCORE']
+    var cards = dashKeys.map(function (k) {
       var def = metricByKey(k)
       return def ? metricCardHtml(prof, def) : ''
     }).join('')
@@ -414,23 +433,23 @@
     return '<section class="card hero-card">' +
       '<div class="hero-top">' +
         '<div>' +
-          '<span class="pill-tag">IESS · 国家目录 #509' + (gen.vafPct != null ? ' · TEK VAF ' + gen.vafPct + '%' : '') + '</span>' +
-          '<h2>' + esc(prof.name) + ' · ' + esc(prof.meta || 'West 综合征随访档案') + '</h2>' +
-          '<p class="hero-lead">' + esc(prof.headline || '已建立本机随访档案，可录入血红蛋白、铁蛋白、LIC 凝血、空腹血糖、小肠镜病灶数与出血评分。') + '</p>' +
+          '<span class="pill-tag">West 综合征 / IESS · 罕见病 #86 · 国家目录 #509</span>' +
+          '<h2>' + esc(prof.name) + ' · ' + esc(prof.meta || 'IESS 随访档案') + '</h2>' +
+          '<p class="hero-lead">' + esc(prof.headline || '已建立本机随访档案，可记录每日痉挛串数、V-EEG BASED 评分、ACTH 血压/血钾/血糖、氨己烯酸日剂量与发育商 DQ。') + '</p>' +
         '</div>' +
         '<div class="hero-actions">' +
-          '<button type="button" class="btn-primary" data-action="add-lab">＋ 记录化验/内镜</button>' +
-          '<button type="button" class="btn-ghost" data-open="report">查看基因/脑电报告</button>' +
+          '<button type="button" class="btn-primary" data-action="add-lab">＋ 记录指标/脑电</button>' +
+          '<button type="button" class="btn-ghost" data-open="report">查看基因/V-EEG报告</button>' +
           '<button type="button" class="btn-ghost" data-open="labs">监测明细</button>' +
           '<button type="button" class="btn-ghost" data-open="chart">全屏一图秀</button>' +
           '<button type="button" class="btn-ghost" data-action="go-page" data-to="timeline">查看一图秀</button>' +
         '</div>' +
       '</div>' +
       '<div class="grid-4">' +
-        '<div class="stat-box"><span>距离' + esc(prof.anchorLabel || '建档锚点') + '</span><strong>' + (anchorDays != null ? anchorDays + ' 天' : '—') + '</strong><small>' + esc(prof.anchorDate || '未设锚点') + '</small></div>' +
+        '<div class="stat-box"><span>距离' + esc(prof.anchorLabel || '一线启动锚点') + '</span><strong>' + (anchorDays != null ? anchorDays + ' 天' : '—') + '</strong><small>' + esc(prof.anchorDate || '未设锚点') + '</small></div>' +
         '<div class="stat-box"><span>公开监测条数</span><strong>' + publicLabs.length + ' 条</strong><small>私密记录已隔离（' + privCount + ' 条）</small></div>' +
-        '<div class="stat-box"><span>每日痉挛 / 收缩压</span><strong>' + (hb ? fmtNum(hb.value, 0) + ' 次/日 · ' : '— · ') + (fer ? fmtNum(fer.value, 1) + ' mmHg' : '—') + '</strong><small>VGB 日剂量 ' + (fib ? fmtNum(fib.value, 2) + ' g/L' : '—') + '</small></div>' +
-        '<div class="stat-box"><span>已收藏试验</span><strong>' + (prof.savedTrials || []).length + ' 项</strong><small>登记状态未核实</small></div>' +
+        '<div class="stat-box"><span>痉挛串数 / BASED 评分</span><strong>' + (spasm ? fmtNum(spasm.value, 0) + ' 串/d' : '—') + ' · ' + (based ? fmtNum(based.value, 0) + ' 分' : '—') + '</strong><small>收缩压 ' + (bp ? fmtNum(bp.value, 0) + ' mmHg' : '—') + ' · 血钾 ' + (pot ? fmtNum(pot.value, 2) : '—') + '</small></div>' +
+        '<div class="stat-box"><span>已收藏临床试验</span><strong>' + (prof.savedTrials || []).length + ' 项</strong><small>快照 35 条 · 登记状态未核实</small></div>' +
       '</div>' +
     '</section>' +
     '<section class="card"><div class="card-head"><div><h2>核心 4 项快速状态卡（点击可 3D 翻转）</h2><p>完整 4 组 8 项请在「核心指标」查看</p></div>' +
@@ -444,9 +463,9 @@
         return String(b.date || '').localeCompare(String(a.date || ''))
       })
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>完整贫血、凝血、TDM 与内镜监测明细表</h2><p>仅显示公开记录；不同 carePhase / method / org 不跨组合并</p></div>' +
+        '<div class="card-head"><div><h2>完整痉挛、脑电、激素安全与发育监测明细表</h2><p>仅显示公开记录；不同 carePhase / method / org 不跨组合并</p></div>' +
         '<button type="button" class="btn-primary" data-action="add-lab">＋ 录入新监测</button></div>' +
-        '<div class="table-wrap"><table class="tbl"><thead><tr><th>日期</th><th>指标</th><th>数值</th><th>分轨阶段</th><th>方法/机构</th><th>备注</th></tr></thead><tbody>' +
+        '<div class="table-wrap"><table class="tbl"><thead><tr><th>日期</th><th>指标</th><th>数值</th><th>随访阶段</th><th>方法/机构</th><th>备注</th></tr></thead><tbody>' +
         (rows.map(function (r) {
           var def = metricByKey(r.metricKey)
           return '<tr><td>' + esc(r.date || '—') + '</td><td>' + esc(def ? shortTitleOf(def) : r.metricKey) + '</td><td><b>' + fmtNum(r.value, def ? def.decimals : 1) + '</b> ' + esc(r.unit || '') + '</td><td>' + esc(r.carePhase || '—') + '</td><td>' + esc((r.method || '') + ' ' + (r.org || '')) + '</td><td>' + esc(r.note || '') + '</td></tr>'
@@ -456,39 +475,32 @@
 
     if (sub === 'manage') {
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>录入与指标管理</h2><p>新增贫血铁蛋白、LIC 凝血、空腹血糖、内镜病灶数或出血评分记录</p></div></div>' +
+        '<div class="card-head"><div><h2>录入与指标管理</h2><p>新增痉挛串数、BASED 脑电评分、ACTH 血压/血钾/血糖、氨己烯酸日剂量、ASM 谷浓度或发育商记录</p></div></div>' +
         '<div class="grid-3">' +
-          '<button type="button" class="action-tile" data-action="add-lab"><strong>＋ 录入化验 / 内镜指标</strong><span>Hb、铁蛋白、血清钾、VGB 日剂量、空腹血糖、TG、病灶数</span></button>' +
-          '<button type="button" class="action-tile" data-action="add-bleed"><strong>＋ 记录出血与便潜血</strong><span>0–4 分离散量表、FIT 免疫法潜血、黑便或小肠套叠预警</span></button>' +
-          '<button type="button" class="action-tile" data-action="add-treatment"><strong>＋ 记录治疗事件</strong><span>氨己烯酸 / ACTH、双气囊小肠镜硬化套扎、保肠外科、补铁输血、LMWH</span></button>' +
+          '<button type="button" class="action-tile" data-action="add-lab"><strong>＋ 录入化验 / 脑电指标</strong><span>8 项核心指标单条录入并同步一图秀</span></button>' +
+          '<button type="button" class="action-tile" data-action="add-spasm"><strong>＋ 打卡觉醒期成串痉挛</strong><span>记录串数、每串下数、觉醒时段与家庭视频名</span></button>' +
+          '<button type="button" class="action-tile" data-action="add-treatment"><strong>＋ 记录治疗事件</strong><span>ACTH、大剂量泼尼松龙、氨己烯酸、生酮饮食与外科评估</span></button>' +
         '</div>' +
       '</section>'
-    }
-
-    var groupDescs = {
-      anemia_iron: '慢性消化道隐匿失血头号防线：血红蛋白（Hb <80 g/L 重度贫血）与收缩压（<15.0 mmHg 绝对缺铁）',
-      lic_coag: '慢流速静脉畸形局部血管内凝血（LIC）：血清钾联合血浆VGB 日剂量（<1.00 g/L 围操作期大出血危急红线）',
-      sirolimus_tdm: '氨己烯酸 / ACTH（Sirolimus）全血谷浓度（目标 5.0–15.0 mmHg，>20.0 毒性红线）与ASM 谷浓度（>5.60 防胰腺炎）',
-      gi_burden: '内镜可视胃肠道病灶总数与消化道出血/便潜血评分（0–4 分离散节点，一图秀不连线）'
     }
 
     return (data().METRIC_GROUPS || []).map(function (g) {
       var defs = metricDefs().filter(function (m) { return m.category === g.key })
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>' + esc(g.title) + '</h2><p>' + esc(g.desc || groupDescs[g.key] || '') + '</p></div></div>' +
+        '<div class="card-head"><div><h2>' + esc(g.title) + '</h2><p>' + esc(g.desc || '') + '</p></div></div>' +
         '<div class="cards-grid">' + defs.map(function (d) { return metricCardHtml(prof, d) }).join('') + '</div>' +
       '</section>'
     }).join('')
   }
 
   function swimColor(kind) {
-    if (kind === 'sirolimus') return '#1e5a8a'
-    if (kind === 'endoscopy_hemostasis') return '#2e74ab'
-    if (kind === 'bowel_sparing_surgery') return '#6d5aa6'
-    if (kind === 'iron_transfusion') return '#b36b12'
-    if (kind === 'lmwh_lic') return '#2d7d6b'
-    if (kind === 'cutaneous_sclero_laser') return '#4f6b82'
-    return '#30475e'
+    if (kind === 'vigabatrin') return '#0891b2'
+    if (kind === 'acth') return '#c84b31'
+    if (kind === 'prednisolone') return '#b45309'
+    if (kind === 'ketogenic_diet') return '#059669'
+    if (kind === 'asm_adjunct') return '#4f46e5'
+    if (kind === 'epilepsy_surgery') return '#7c3aed'
+    return '#1e5a8a'
   }
 
   function renderOneChart(prof) {
@@ -509,13 +521,13 @@
       if (t.endDate && allDates.indexOf(t.endDate) < 0) allDates.push(t.endDate)
     })
     allDates.sort()
-    if (!allDates.length) allDates = [data().TODAY || '2026-11-25']
+    if (!allDates.length) allDates = [data().TODAY || '2026-11-26']
 
     var tMin = Date.parse(allDates[0] + 'T00:00:00')
     var tMax = Date.parse(allDates[allDates.length - 1] + 'T00:00:00')
     var tSpan = Math.max(86400000, tMax - tMin)
-    var W = 820, H = 310
-    var padL = 46, padR = 72, padT = 64, padB = 34
+    var W = 820, H = 324
+    var padL = 46, padR = 76, padT = 72, padB = 34
     var plotW = W - padL - padR
     var plotH = H - padT - padB
 
@@ -531,7 +543,7 @@
       swimHtml = '<g class="swimlanes">' + trs.map(function (t, idx) {
         var x1 = xOf(t.startDate)
         var x2 = t.endDate ? xOf(t.endDate) : (padL + plotW)
-        var y = 14 + (idx % 2) * 20
+        var y = 12 + (idx % 3) * 18
         var color = swimColor(t.courseKind)
         if (Math.abs(x2 - x1) < 6) {
           return '<polygon points="' + x1.toFixed(1) + ',' + (y - 5) + ' ' + (x1 + 5).toFixed(1) + ',' + y + ' ' + x1.toFixed(1) + ',' + (y + 5) + ' ' + (x1 - 5).toFixed(1) + ',' + y + '" fill="' + color + '"/>' +
@@ -553,9 +565,10 @@
       var def = s.def
       var rows = s.rows
       if (!rows.length) return ''
+      var disc = isDiscrete(def)
       var vals = rows.map(function (r) { return Number(r.value) })
-      var minV = def.chartMode === 'discrete_node' ? 0 : Math.min.apply(null, vals)
-      var maxV = def.chartMode === 'discrete_node' ? 4 : Math.max.apply(null, vals)
+      var minV = disc ? 0 : Math.min.apply(null, vals)
+      var maxV = disc ? 5 : Math.max.apply(null, vals)
       var span = (maxV - minV) || 1
       var pts = rows.map(function (r) {
         var norm = (Number(r.value) - minV) / span
@@ -566,11 +579,11 @@
         }
       })
       var pathEl = ''
-      if (def.chartMode !== 'discrete_node' && pts.length >= 2) {
+      if (!disc && pts.length >= 2) {
         pathEl = '<path class="curve-path" data-metric="' + esc(def.key) + '" d="' + smoothPath(pts) + '" fill="none" stroke="' + esc(def.color) + '" stroke-width="2.6" pathLength="1"/>'
       }
       var dotsEl = pts.map(function (pt, idx) {
-        var r = def.chartMode === 'discrete_node' ? 6 : 4.5
+        var r = disc ? 6 : 4.5
         return '<circle class="chart-dot" cx="' + pt.x.toFixed(1) + '" cy="' + pt.y.toFixed(1) + '" r="' + r + '" fill="' + esc(def.color) + '" stroke="#fff" stroke-width="1.5" data-pin-metric="' + esc(def.key) + '" data-pin-idx="' + idx + '"><title>' + esc(shortTitleOf(def) + ' ' + pt.row.date + ': ' + pt.row.value + ' ' + def.unit) + '</title></circle>'
       }).join('')
       var lastPt = pts[pts.length - 1]
@@ -619,7 +632,7 @@
       var vs = rs.map(function (r) { return Number(r.value) })
       var last = rs[rs.length - 1]
       var lo = fmtNum(Math.min.apply(null, vs), d.decimals), hi = fmtNum(Math.max.apply(null, vs), d.decimals)
-      return '<span><i style="background:' + esc(d.color) + '"></i><b>' + esc(shortTitleOf(d)) + ' ' + esc(fmtNum(last.value, d.decimals)) + ' ' + esc(d.unit) + '</b><em>全期 ' + esc(lo) + '–' + esc(hi) + '（' + rs.length + '点' + (d.chartMode === 'discrete_node' ? ' · 离散不连线' : '') + '）</em></span>'
+      return '<span><i style="background:' + esc(d.color) + '"></i><b>' + esc(shortTitleOf(d)) + ' ' + esc(fmtNum(last.value, d.decimals)) + ' ' + esc(d.unit) + '</b><em>全期 ' + esc(lo) + '–' + esc(hi) + '（' + rs.length + '点' + (isDiscrete(d) ? ' · 离散不连线' : '') + '）</em></span>'
     }).join('') + '</div>'
 
     var swimLegendHtml = (state.showEpisodes && (prof.treatments || []).length)
@@ -633,18 +646,18 @@
       return '<label class="chk-pill' + (checked ? ' on' : '') + '">' +
         '<input type="checkbox" data-pick-metric="' + esc(d.key) + '"' + (checked ? ' checked' : '') + '>' +
         '<span class="dot" style="background:' + esc(d.color) + '"></span>' +
-        '<span>' + esc(shortTitleOf(d)) + (d.chartMode === 'discrete_node' ? '（离散）' : '') + '</span>' +
+        '<span>' + esc(shortTitleOf(d)) + (isDiscrete(d) ? '（离散）' : '') + '</span>' +
       '</label>'
     }).join('')
 
     var pinBox = ''
     if (state.pinnedPoint) {
       var pp = state.pinnedPoint
-      pinBox = '<div class="pin-box"><strong>已固定点位：' + esc(pp.title) + '</strong> · ' + esc(pp.date) + ' · <b>' + esc(pp.value) + ' ' + esc(pp.unit) + '</b>（' + esc(pp.org || '本人/门诊') + '）<button type="button" class="btn-mini" data-action="go-page" data-to="records">查看原始报告</button></div>'
+      pinBox = '<div class="pin-box"><strong>已固定点位：' + esc(pp.title) + '</strong> · ' + esc(pp.date) + ' · <b>' + esc(pp.value) + ' ' + esc(pp.unit) + '</b>（' + esc(pp.org || '家长/门诊') + '）<button type="button" class="btn-mini" data-action="go-page" data-to="records">查看原始报告</button></div>'
     }
 
     return '<section class="card">' +
-      '<div class="card-head"><div><h2>多指标病情一图秀</h2><p>各指标按全期范围独立归一化（0–100% 相对走势），顶部泳道展示氨己烯酸 / ACTH / 生酮饮食 / 激素减停 / 早教康复；BASED 评分（BASED_EEG_SCORE）仅画离散圆点不连线</p></div>' +
+      '<div class="card-head"><div><h2>多指标病情一图秀</h2><p>各指标按全期范围独立归一化（0–100% 相对走势），顶部泳道展示 ACTH / 泼尼松龙 / 氨己烯酸 / 生酮饮食历程；BASED 脑电图评分（0–5 分）严格仅画离散圆点不连线</p></div>' +
       '<div class="toolbar">' +
         '<select id="chart-range" aria-label="时间窗">' +
           '<option value="all"' + (state.range === 'all' ? ' selected' : '') + '>全部时间</option>' +
@@ -667,106 +680,118 @@
 
   function renderTimeline(prof, sub) {
     if (sub === 'tracks') {
-      var bleedRows = labsFor(prof, 'BASED_EEG_SCORE', 'all')
+      var basedRows = labsFor(prof, 'BASED_EEG_SCORE', 'all')
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>BASED 脑电图评分轨（0–5 分离散节点）</h2><p>BASED_EEG_SCORE 为 0–4 分离散状态量表，不在曲线上强行连续插值</p></div></div>' +
-        '<ul class="list">' + (bleedRows.map(function (r) {
-          return '<li><div><strong>' + esc(r.date) + ' · ' + esc(r.value) + ' 分</strong><small>' + esc(r.note || r.carePhase || '') + '</small></div></li>'
-        }).join('') || '<li class="muted">暂无出血自评记录</li>') + '</ul>' +
+        '<div class="card-head"><div><h2>BASED 脑电图评分轨（2021 版 · 0–5 分离散节点）</h2><p>4–5 分提示高度失律，≤2 分且无痉挛为电-临床缓解参考；离散节点不强行连续插值</p></div></div>' +
+        '<ul class="list">' + (basedRows.map(function (r) {
+          return '<li><div><strong>' + esc(r.date) + ' · BASED ' + esc(r.value) + ' 分</strong> <span class="tag ' + (r.value >= 4 ? 'warn' : (r.value <= 2 ? 'ok' : '')) + '">' + (r.value >= 4 ? '高度失律区间' : (r.value <= 2 ? '缓解参考区间' : '中度放电')) + '</span><small>' + esc(r.note || r.carePhase || '') + ' · ' + esc(r.org || '') + '</small></div></li>'
+        }).join('') || '<li class="muted">暂无 V-EEG BASED 评分记录</li>') + '</ul>' +
       '</section>'
     }
     return renderOneChart(prof)
   }
 
+  function modalityLabel(m) {
+    var map = {
+      veeg_sleep: '清醒+睡眠 V-EEG（2021 BASED）',
+      veeg_routine: '常规脑电图',
+      brain_mri_3t: '3.0T 头颅 MRI（癫痫序列）',
+      mri_vgb_t2: '头颅 MRI T2/DWI（VGB 基底节监测）',
+      cardiac_echo: '心脏超声（ACTH 室间隔/TSC 横纹肌瘤）'
+    }
+    return map[m] || m || '检查评估'
+  }
+
   function renderTreatment(prof, sub) {
     var gen = (prof.genetics && prof.genetics[0]) || {}
-    var cut = gen.cutaneousDistribution || {}
-    var ti = gen.transfusionIron || {}
+    var nc = gen.neurocutaneous || {}
+    var b6 = gen.metabolicB6 || {}
+    var vax = gen.vaccineGuard || {}
     var addBtn = '<button type="button" class="btn-primary" data-action="add-treatment">＋ 记录新治疗事件</button>'
 
     if (sub === 'genetics') {
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>病因基因（TSC1/TSC2/CDKL5）与头颅 MRI/视频脑电原话</h2><p>工作台仅照录小儿神经科基因报告（TSC1/TSC2/CDKL5/STXBP1）、长程视频脑电图与头颅 MRI 原话</p></div>' + addBtn + '</div>' +
+        '<div class="card-head"><div><h2>病因基因（TSC1/TSC2/CDKL5/STXBP1/ARX/HIE）原话</h2><p>仅原话照录主治医生病历、Trio-WES 基因报告、血尿代谢筛查与神经皮肤体征，工作台绝不自动推算诊断</p></div>' + addBtn + '</div>' +
         '<div class="kv-grid">' +
-          '<div><span>检测标本来源</span><strong>' + esc(gen.sampleSource || '待补充') + '</strong></div>' +
-          '<div><span>TEK / TIE2 双突变位点</span><strong>' + esc(gen.tekVariantText || '待补充') + '</strong></div>' +
-          '<div><span>等位基因突变频率（VAF）</span><strong>' + esc(gen.vafPct != null ? gen.vafPct + '%' : '未检出/待补充') + '</strong></div>' +
-          '<div><span>皮肤静脉畸形分布</span><strong>' + esc((cut.sites || []).join('、') || '待补充') + (cut.approxCount != null ? '（约 ' + cut.approxCount + ' 枚）' : '') + '</strong></div>' +
-          '<div><span>胃肠道受累节段</span><strong>' + esc((gen.giSegments || []).join('、') || '待补充') + '</strong></div>' +
-          '<div><span>历史最低 Hb / 累计输血</span><strong>' + esc(ti.baselineLowestHb != null ? ti.baselineLowestHb + ' g/L' : '—') + ' / ' + esc(ti.lifetimeRbcUnits != null ? ti.lifetimeRbcUnits + ' U' : '0 U') + '</strong></div>' +
+          '<div><span>病因学分类</span><strong>' + esc(etiologyLabel(gen.etiologyCategory)) + '</strong></div>' +
+          '<div><span>致病基因与变异原话</span><strong>' + esc(gen.geneVariantText || '待补充') + '</strong></div>' +
+          '<div><span>首次起病月龄 / 14 天治疗窗</span><strong>' + esc(gen.onsetAgeMonths != null ? gen.onsetAgeMonths + ' 月龄' : '—') + (gen.leadTimeDays != null ? ' · 起病至一线 ' + gen.leadTimeDays + ' 天' : '') + '</strong></div>' +
+          '<div><span>痉挛动作表型原话</span><strong>' + esc(gen.spasmSemiologyText || '待补充') + '</strong></div>' +
+          '<div><span>神经皮肤与头颅结节原话</span><strong>' + esc(nc.skinSpots || '无特殊') + (nc.brainTubers ? '；' + nc.brainTubers : '') + '</strong></div>' +
+          '<div><span>代谢与维生素 B6 试验</span><strong>' + esc(b6.b6Trial || '待补充') + (b6.tandemMs ? '；' + b6.tandemMs : '') + '</strong></div>' +
         '</div>' +
-        '<div class="quote-box"><strong>测序方法与受累脏器备注：</strong>' + esc(gen.sequencingMethodText || '暂无测序说明') + ' · 肠外受累：' + esc((gen.extraGiOrgans || ['none']).join('、')) + '</div>' +
+        '<div class="quote-box"><strong>测序方法与活疫苗禁令备注：</strong>' + esc(gen.sequencingMethodText || '暂无测序说明') + (vax.note ? ' · ' + vax.note : '') + '</div>' +
         '<div class="card-foot-actions">' + addBtn + '</div>' +
       '</section>'
     }
 
-    if (sub === 'gi_endoscopy') {
-      var list = prof.giEndoscopyAssessments || []
+    if (sub === 'eeg_mri') {
+      var list = prof.eegMriAssessments || []
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>小肠胶囊内镜（VCE）与双气囊小肠镜（DBE）评估记录</h2><p>清点胃、十二指肠、空肠、回肠及结直肠静脉畸形病灶数与最大径；原话照录内镜报告结论</p></div>' + addBtn + '</div>' +
+        '<div class="card-head"><div><h2>清醒+睡眠视频脑电图（V-EEG）与头颅 MRI 评估记录</h2><p>追踪 2021 BASED 高度失律评分回落、TSC/HIE 结构影像及氨己烯酸相关基底节 T2/DWI 信号（VABAM）</p></div>' + addBtn + '</div>' +
         '<ul class="list">' + (list.map(function (ea) {
-          return '<li><div><strong>' + esc(ea.assessedOn) + ' · ' + esc(ea.modality) + ' · 可视病灶 ' + esc(ea.lesionCount != null ? ea.lesionCount + ' 个' : '—') + (ea.largestLesionMm != null ? '（最大 ' + ea.largestLesionMm + ' mm）' : '') + (ea.activeBleedFlag ? ' · ⚠ 活动性渗血' : '') + '</strong>' +
-            '<small>受累节段：' + esc((ea.giSegments || []).join('、')) + ' · ' + esc(ea.endoscopyNoteVerbatim || '') + '</small></div></li>'
-        }).join('') || '<li class="muted">暂无内镜评估记录</li>') + '</ul>' +
+          return '<li><div><strong>' + esc(ea.assessedOn) + ' · ' + esc(modalityLabel(ea.modality)) + (ea.basedScore != null ? ' · BASED ' + ea.basedScore + ' 分' : '') + (ea.hypsarrhythmiaFlag ? ' · 高度失律' : '') + (ea.mriVabamFlag ? ' · ⚠ VGB 基底节 T2 高信号' : '') + '</strong>' +
+            '<small>' + esc(ea.reportNoteVerbatim || '') + ' · ' + esc(ea.scanOrg || '') + '</small></div></li>'
+        }).join('') || '<li class="muted">暂无 V-EEG / MRI 评估记录</li>') + '</ul>' +
         '<div class="card-foot-actions">' + addBtn + '</div>' +
       '</section>'
     }
 
     var trs = prof.treatments || []
     return '<section class="card">' +
-      '<div class="card-head"><div><h2>ACTH / 大剂量激素、氨己烯酸（Vigabatrin）、生酮饮食与康复历程</h2><p>记录 mTOR 靶向治疗、双气囊小肠镜聚多卡醇硬化/尼龙绳套扎、保肠外科楔形切除、补铁输血与 LMWH 桥接，自动同步一图秀泳道</p></div>' + addBtn + '</div>' +
+      '<div class="card-head"><div><h2>ACTH / 大剂量泼尼松龙 / 氨己烯酸 / 生酮饮食治疗历程</h2><p>记录一线激素冲击与阶梯减停、TSC 首选氨己烯酸滴定、生酮饮食与伴随抗癫痫药，自动同步一图秀顶部泳道</p></div>' + addBtn + '</div>' +
       '<ul class="list">' + (trs.map(function (t) {
         return '<li><div><strong>' + esc(t.title) + '</strong> <span class="tag">' + esc(t.statusText || t.courseKind) + '</span>' +
-          '<small>' + esc(t.startDate) + (t.endDate ? ' ～ ' + esc(t.endDate) : ' 至今') + ' · ' + esc(t.regimenText || '') + ' · ' + esc(t.org || '') + '</small></div></li>'
+          '<small>' + esc(t.startDate) + (t.endDate ? ' ～ ' + esc(t.endDate) : ' 至今') + ' · ' + esc(t.regimenText || '') + (t.cumulativeNote ? ' · ' + t.cumulativeNote : '') + '</small></div></li>'
       }).join('') || '<li class="muted">暂无治疗事件，点击右上角或底部按钮新增</li>') + '</ul>' +
-      '<div class="quote-box"><strong>医生行动计划（原话照录）：</strong>' + esc(prof.actionPlan || '尚未录入医生行动计划原文') + '</div>' +
+      '<div class="quote-box"><strong>主治医生行动计划（原话照录）：</strong>' + esc(prof.actionPlan || '尚未录入医生行动计划原文') + '</div>' +
       '<div class="card-foot-actions">' + addBtn + '</div>' +
     '</section>'
   }
 
   function renderCare(prof, sub) {
-    if (sub === 'lic_coag') {
-      var lics = filterPublicRecords(prof.licCoagLogs)
+    if (sub === 'acth_safety') {
+      var logs = filterPublicRecords(prof.acthSteroidSafetyLogs)
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>局部血管内凝血（LIC）与围内镜 LMWH 桥接防线</h2><p>任何内镜硬化套扎或外科手术前必查 血清钾与VGB 日剂量（&lt;1.00 g/L 为重度消耗性 LIC 大出血危急红线）</p></div>' +
-        '<button type="button" class="btn-primary" data-action="add-lic">＋ 记录 LIC 凝血</button></div>' +
-        '<ul class="list">' + (lics.map(function (c) {
-          return '<li><div><strong>' + esc(c.loggedOn) + ' · 血清钾 ' + esc(c.dDimerFeu != null ? c.dDimerFeu + ' μg/mL' : '—') + ' · VGB 日剂量 ' + esc(c.fibrinogenGl != null ? c.fibrinogenGl + ' g/L' : '—') + (c.periProcFlag ? ' · 围操作期' : '') + '</strong>' +
-            '<small>抗凝方案：' + esc(c.anticoagRegimenText || '无') + ' · 出血/静脉石：' + esc(c.bleedingNote || '平稳') + '</small></div></li>'
-        }).join('') || '<li class="muted">暂无 LIC 凝血日志</li>') + '</ul></section>'
+        '<div class="card-head"><div><h2>ACTH / 大剂量激素四防监测与严禁接种减毒活疫苗卡</h2><p>严防高血压（&gt;105–110 mmHg）、低血钾（&lt;3.5 / ≤3.0 危象）、类固醇高血糖（&gt;7.0）与不发烧的隐匿性重症感染；激素期及停药 3 个月内严禁接种卡介苗/麻腮风/轮状病毒等减毒活疫苗</p></div>' +
+        '<button type="button" class="btn-primary" data-action="add-acth">＋ 记录四防监测</button></div>' +
+        '<ul class="list">' + (logs.map(function (a) {
+          return '<li><div><strong>' + esc(a.loggedOn) + ' · 收缩压 ' + esc(a.bpSystolicMmhg != null ? a.bpSystolicMmhg + ' mmHg' : '—') + ' · 血钾 ' + esc(a.serumPotassiumMmol != null ? a.serumPotassiumMmol + ' mmol/L' : '—') + ' · 血糖 ' + esc(a.fastingGlucoseMmol != null ? a.fastingGlucoseMmol + ' mmol/L' : '—') + (a.vaccineHoldFlag ? ' · 禁活疫苗' : '') + '</strong>' +
+            '<small>方案：' + esc(a.steroidRegimenText || '—') + ' · 心超/护胃/补钾：' + esc(a.cardiacGiNote || '平稳') + '</small></div></li>'
+        }).join('') || '<li class="muted">暂无 ACTH / 激素安全监测日志</li>') + '</ul></section>'
     }
-    if (sub === 'sirolimus_tdm') {
-      var sirs = filterPublicRecords(prof.sirolimusTdmLogs)
+    if (sub === 'vgb_vision') {
+      var vgbs = filterPublicRecords(prof.vigabatrinVisionLogs)
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>ACTH 血压/血钾防线与氨己烯酸视野/ERG 专护</h2><p>清晨服药前 30 分钟内采血（目标窗 5.0–15.0 mmHg）；监测ASM 谷浓度与口腔溃疡，发热感染期沟通暂缓，严禁西柚汁及减毒活疫苗</p></div>' +
-        '<button type="button" class="btn-primary" data-action="add-lab">＋ 记录谷浓度/血脂</button></div>' +
-        '<ul class="list">' + (sirs.map(function (sr) {
-          return '<li><div><strong>' + esc(sr.assessedOn) + ' · 谷浓度 ' + esc(sr.troughNgMl != null ? sr.troughNgMl + ' mmHg' : '—') + (sr.triglyceridesMmol != null ? ' · TG ' + sr.triglyceridesMmol + ' mmol/L' : '') + '</strong>' +
-            '<small>方案：' + esc(sr.doseRegimenText || '—') + ' · 口腔黏膜：' + esc(sr.stomatitisNote || '平稳') + ' · 感染/疫苗/PCP：' + esc((sr.infectionVaxNote || '') + ' ' + (sr.pcpProphylaxisNote || '')) + '</small></div></li>'
-        }).join('') || '<li class="muted">暂无氨己烯酸 / ACTH TDM 日志</li>') + '</ul></section>'
+        '<div class="card-head"><div><h2>氨己烯酸（Vigabatrin）视网膜 ERG / 视野与脑 MRI T2 基底节监测</h2><p>按体重追踪日剂量（100–150 mg/kg/d）与累计用药月数（有效者满 6–9 个月评估缓慢减停），每 3–6 个月复查小儿眼科眼底与闪光 ERG 并核对 MRI 丘脑/基底节 T2 信号</p></div>' +
+        '<button type="button" class="btn-primary" data-action="add-vgb">＋ 记录 VGB 随访</button></div>' +
+        '<ul class="list">' + (vgbs.map(function (v) {
+          return '<li><div><strong>' + esc(v.assessedOn) + ' · 日剂量 ' + esc(v.vgbDailyDoseMg != null ? v.vgbDailyDoseMg + ' mg/d' : '—') + (v.cumulativeMonths != null ? ' · 累计 ' + v.cumulativeMonths + ' 月' : '') + '</strong>' +
+            '<small>ERG/视野：' + esc(v.ergVisualNote || '待复查') + ' · MRI T2 基底节：' + esc(v.mriT2BasalNote || '待复查') + (v.movementSleepNote ? ' · 肌张力/嗜睡：' + v.movementSleepNote : '') + '</small></div></li>'
+        }).join('') || '<li class="muted">暂无氨己烯酸视网膜/MRI 随访日志</li>') + '</ul></section>'
     }
-    if (sub === 'iron_transfusion') {
-      var irons = filterPublicRecords(prof.ironTransfusionLogs)
+    if (sub === 'dev_milestone') {
+      var devs = filterPublicRecords(prof.devMilestoneLogs)
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>补铁方案与红细胞输注支持记录</h2><p>口服铁剂使大便呈黑绿色时宜用免疫法便潜血（FIT）判别；静脉羧基麦芽糖铁需关注血磷，追踪脱输血时长</p></div>' +
-        '<button type="button" class="btn-primary" data-action="add-treatment">＋ 记录补铁/输血</button></div>' +
-        '<ul class="list">' + (irons.map(function (ir) {
-          return '<li><div><strong>' + esc(ir.loggedOn) + ' · ' + esc(ir.regimenOrUnits || ir.supportKind) + '</strong>' +
-            '<small>干预前 Hb ' + esc(ir.preHbGl != null ? ir.preHbGl + ' g/L' : '—') + ' → 干预后 ' + esc(ir.postHbGl != null ? ir.postHbGl + ' g/L' : '—') + ' · 铁蛋白 ' + esc(ir.ferritinNgMl != null ? ir.ferritinNgMl + ' mmHg' : '—') + ' · ' + esc(ir.fitNote || '') + '</small></div></li>'
-        }).join('') || '<li class="muted">暂无补铁或输血记录</li>') + '</ul></section>'
+        '<div class="card-head"><div><h2>神经发育商（DQ）与追视/逗笑/大运动里程碑追踪</h2><p>记录 Gesell / Bayley 发育商与居家追视、社交逗笑、抬头、翻身、独坐恢复进度，与高度失律消退同轴印证</p></div>' +
+        '<button type="button" class="btn-primary" data-action="add-dev">＋ 记录发育里程碑</button></div>' +
+        '<ul class="list">' + (devs.map(function (d) {
+          return '<li><div><strong>' + esc(d.loggedOn) + ' · 发育商 DQ ' + esc(d.dqScore != null ? d.dqScore + ' 分' : '—') + '（' + esc(d.scaleKind || 'gesell') + '）</strong>' +
+            '<small>追视逗笑：' + esc(d.eyeContactNote || '—') + ' · 大运动：' + esc(d.grossMotorNote || '—') + (d.rehabPlanNote ? ' · 康复：' + d.rehabPlanNote : '') + '</small></div></li>'
+        }).join('') || '<li class="muted">暂无发育里程碑记录</li>') + '</ul></section>'
     }
-    var bleeds = filterPublicRecords(prof.giBleedLogs)
+    var spasms = filterPublicRecords(prof.spasmClusterLogs)
     return '<section class="card">' +
-      '<div class="card-head"><div><h2>成串痉挛复发、激素骤停与感染急诊预警</h2><p>突发阵发性剧烈腹痛、呕吐、果酱样血便或连续柏油黑便伴心悸气促须立即急诊排查小肠套叠或活动性大出血</p></div>' +
-      '<button type="button" class="btn-primary" data-action="add-bleed">＋ 记录出血与便潜血</button></div>' +
-      '<ul class="list">' + (bleeds.map(function (b) {
-        return '<li><div><strong>' + esc(b.loggedOn) + ' · 出血评分 ' + esc(b.bleedScore != null ? b.bleedScore + ' 分' : '—') + (b.intussusceptionFlag ? ' · ⚠ 疑似肠套叠' : '') + (b.transfusionUnits ? ' · 输血 ' + b.transfusionUnits + ' U' : '') + '</strong>' +
-          '<small>' + esc(b.stoolColorNote || '') + ' · ' + esc(b.note || '') + '</small></div></li>'
-      }).join('') || '<li class="muted">暂无出血与便潜血日志</li>') + '</ul></section>'
+      '<div class="card-head"><div><h2>觉醒期成串痉挛与家庭视频打卡日志</h2><p>记录刚睡醒或快入睡时成串点头/拥抱样痉挛串数与视频文件名，辅助小儿神经科第 14 天早期疗效评估（持续惊厥 &gt;5 分钟须立即急诊）</p></div>' +
+      '<button type="button" class="btn-primary" data-action="add-spasm">＋ 打卡成串痉挛</button></div>' +
+      '<ul class="list">' + (spasms.map(function (s) {
+        return '<li><div><strong>' + esc(s.loggedOn) + ' · 当日 ' + esc(s.clusterCount != null ? s.clusterCount + ' 串' : '—') + (s.spasmsPerCluster ? '（每串约 ' + s.spasmsPerCluster + ' 下）' : '') + (s.emergencyFlag ? ' · ⚠ 急诊记录' : '') + '</strong>' +
+          '<small>时段：' + esc(s.wakeTimingNote || '—') + ' · 动作：' + esc(s.semiologyNote || '—') + (s.videoFileRef ? ' · 视频：' + s.videoFileRef : '') + '</small></div></li>'
+      }).join('') || '<li class="muted">暂无成串痉挛日志</li>') + '</ul></section>'
   }
 
   function renderTrials(prof, sub) {
-    var meta = data().TRIAL_SNAPSHOT_META || { snapshotDate: '2026-11-25', totalCount: 37 }
+    var meta = data().TRIAL_SNAPSHOT_META || { snapshotDate: '2026-11-26', totalCount: 35, chinaSiteCount: 0 }
     var allRecords = state.trialRecords || data().TRIAL_SAMPLES || []
     var total = state.trialSnapshotTotal || meta.totalCount || allRecords.length
     var savedIds = (prof.savedTrials || []).map(function (t) { return t.nctId })
@@ -775,14 +800,17 @@
     var kw = String(state.trialKw || '').trim().toLowerCase()
     var prefs = { type: state.trialType, region: state.trialRegion, subtype: state.trialSubtype }
 
-    var matcher = global.BrbnsTrialMatch
+    var matcher = global.TRIAL_MATCH
     var list = allRecords.filter(function (r) {
       if (sub === 'saved' && !savedSet.has(r.nctId)) return false
       if (kw && JSON.stringify(r).toLowerCase().indexOf(kw) < 0) return false
+      if (state.trialSubtype === 'west_hormone_acth' && !/acth|cosyntropin|prednisolone|methylprednisolone|steroid/i.test(JSON.stringify(r))) return false
+      if (state.trialSubtype === 'west_vgb_tsc' && !/vigabatrin|tuberous\s+sclerosis|\btsc\b/i.test(JSON.stringify(r))) return false
+      if (state.trialSubtype === 'west_ketogenic_dee' && !/ketogenic|cannabidiol|ganaxolone|genetic|dee/i.test(JSON.stringify(r))) return false
       return true
     }).map(function (r) {
       var items = matcher ? matcher.items(r, prefs) : []
-      var sc = matcher ? matcher.score(items) : { pct: null, ok: 0, m: 0, unknown: 1, tier: '需补充信息' }
+      var sc = matcher ? matcher.summarize(items) : { pct: null, matched: 0, checked: 0, unknown: 1, tier: '需补充信息' }
       return { r: r, items: items, sc: sc }
     }).filter(function (entry) {
       if (sub === 'match' && entry.sc.pct === 0 && entry.sc.tier === '硬性条件不满足') return false
@@ -790,7 +818,7 @@
     }).slice(0, 30)
 
     var toolbar = '<div class="toolbar">' +
-      '<input type="search" id="trial-kw" value="' + esc(state.trialKw) + '" placeholder="检索 NCT 号 / IESS / West 综合征 / Sirolimus / Everolimus / Endoscopic / China">' +
+      '<input type="search" id="trial-kw" value="' + esc(state.trialKw) + '" placeholder="检索 NCT 号 / Infantile Spasms / West Syndrome / ACTH / Vigabatrin / Ketogenic">' +
       '<select id="trial-type" aria-label="研究类型">' +
         '<option value="all"' + (state.trialType === 'all' ? ' selected' : '') + '>全部研究类型</option>' +
         '<option value="interventional"' + (state.trialType === 'interventional' ? ' selected' : '') + '>干预性研究</option>' +
@@ -801,10 +829,10 @@
         '<option value="china"' + (state.trialRegion === 'china' ? ' selected' : '') + '>优先中国/港澳台中心</option>' +
       '</select>' +
       '<select id="trial-subtype" aria-label="临床情景">' +
-        '<option value="all"' + (state.trialSubtype === 'all' ? ' selected' : '') + '>按档案情景（IESS / West 综合征）</option>' +
-        '<option value="brbns_sirolimus_mtor"' + (state.trialSubtype === 'brbns_sirolimus_mtor' ? ' selected' : '') + '>氨己烯酸 / ACTH / 依维莫司 / TIE2-mTOR 靶向</option>' +
-        '<option value="brbns_gi_endoscopy"' + (state.trialSubtype === 'brbns_gi_endoscopy' ? ' selected' : '') + '>胃肠道脉管畸形与小肠出血内镜干预</option>' +
-        '<option value="brbns_lic_coag"' + (state.trialSubtype === 'brbns_lic_coag' ? ' selected' : '') + '>静脉畸形合并 LIC 凝血与抗凝研究</option>' +
+        '<option value="all"' + (state.trialSubtype === 'all' ? ' selected' : '') + '>全部 IESS / West 综合征研究</option>' +
+        '<option value="west_hormone_acth"' + (state.trialSubtype === 'west_hormone_acth' ? ' selected' : '') + '>ACTH / 泼尼松龙激素路径</option>' +
+        '<option value="west_vgb_tsc"' + (state.trialSubtype === 'west_vgb_tsc' ? ' selected' : '') + '>氨己烯酸 Vigabatrin 与 TSC 相关</option>' +
+        '<option value="west_ketogenic_dee"' + (state.trialSubtype === 'west_ketogenic_dee' ? ' selected' : '') + '>生酮饮食 / 难治性 DEE 与新兴靶向</option>' +
       '</select>' +
     '</div>'
 
@@ -818,9 +846,9 @@
       var evHtml = entry.items.map(function (it) {
         return '<li><span class="ev-st">' + esc(it.state) + '</span><div><strong>' + esc(it.label) + '</strong><small>' + esc(it.got) + '</small></div></li>'
       }).join('')
-      var purposeTxt = r.purposeSummary || r.purpose || ('评估 ' + ((r.interventions && r.interventions.length) ? r.interventions.join(' / ') : '研究干预方案') + ' 在 IESS / West 综合征 或慢流速静脉/胃肠道脉管畸形中的安全性与临床结局（以官方登记页为准）')
-      var routeTxt = r.routeSummary || r.route || (r.rawStudyType === 'OBSERVATIONAL' ? '非干预性随访观察与影像/凝血常规评估' : '见官方登记页给药或干预方式说明（口服氨己烯酸 / ACTH/依维莫司/外用凝胶/小肠镜治疗/抗凝等）')
-      var regTxt = r.regimenSummary || r.regimenAndKeyCriteria || ('干预/药物：' + ((r.interventions && r.interventions.length) ? r.interventions.join('、') : '见原登记页') + '；具体入排标准见下方三态证据链')
+      var purposeTxt = r.purposeSummary || r.purpose || ('评估 ' + ((r.interventions && r.interventions.length) ? r.interventions.join(' / ') : '研究干预方案') + ' 在 West 综合征 / 婴儿癫痫痉挛综合征（IESS）中的电-临床缓解与安全性结局（以官方登记页为准）')
+      var routeTxt = r.routeSummary || r.route || (r.rawStudyType === 'OBSERVATIONAL' ? '非干预性随访观察、视频脑电图或遗传学队列评估' : '见官方登记页给药或干预方式说明（口服泼尼松龙/氨己烯酸、肌注/静滴 ACTH、生酮配方奶或神经调控等）')
+      var regTxt = r.regimenSummary || r.regimenAndKeyCriteria || ('干预/药物：' + ((r.interventions && r.interventions.length) ? r.interventions.join('、') : '见原登记页') + '；具体月龄与入排标准见下方三态证据链')
 
       return '<article class="trial-card">' +
         '<div class="tc-main">' +
@@ -842,7 +870,7 @@
           '<small>登记字段符合度</small>' +
           '<b>' + esc(pctText) + '</b>' +
           '<small>' + esc(stars + ' · ' + sc.tier) + '</small>' +
-          '<small>' + esc(sc.ok + ' / ' + sc.m + ' 项对得上') + '</small>' +
+          '<small>' + esc(sc.matched + ' / ' + sc.checked + ' 项对得上') + '</small>' +
           '<small>待确认 ' + esc(sc.unknown) + ' 项</small>' +
           '<small>不是入组资格 · 未核实</small>' +
         '</div>' +
@@ -859,7 +887,7 @@
   function renderRecords(prof, sub) {
     if (sub === 'mineru') {
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>MinerU 文档解析闭环</h2><p>上传病灶组织 TEK(TIE2) 测序报告、胶囊/双气囊小肠镜报告及血常规/铁蛋白/凝血/TDM 化验单 PDF，抽取后进入待核对候选队列，人工确认才落库</p></div></div>' +
+        '<div class="card-head"><div><h2>MinerU 文档解析闭环</h2><p>上传家系 WES 基因报告、清醒+睡眠 V-EEG（BASED 评分）报告、头颅 MRI 及电解质/血糖化验单 PDF，抽取后进入待核对候选队列，人工确认才落库</p></div></div>' +
         '<p class="muted">当前 Token 状态：' + (state.mineruConfigured ? '已配置（' + esc(state.mineruMasked) + '）' : '未配置（可在「本机设置 → MinerU 文档解析」保存）') + '</p>' +
         '<div class="toolbar">' +
           '<input type="file" id="mineru-file" accept=".pdf,.png,.jpg,.jpeg">' +
@@ -893,14 +921,14 @@
         '<div class="card-head"><div><h2>私密记录区（三出口严格隔离）</h2><p>此区记录默认 is_private=1，绝不进入看板摘要、复诊导出或 AI 对话草稿</p></div>' +
         '<button type="button" class="btn-primary" data-action="add-feeling">＋ 写私密记录</button></div>' +
         '<ul class="list">' + (feels.map(function (f) {
-          return '<li><div><strong>' + esc(f.date || f.notedOn) + ' · ' + esc(f.topic || '私密随笔') + '</strong> <span class="tag priv">仅本机可见</span>' +
+          return '<li><div><strong>' + esc(f.date || f.notedOn) + ' · ' + esc(f.topic || '照护随笔') + '</strong> <span class="tag priv">仅本机可见</span>' +
             '<p>' + esc(f.body) + '</p></div></li>'
         }).join('') || '<li class="muted">暂无私密记录</li>') + '</ul></section>'
     }
     if (sub === 'hospitals') {
       var hosps = prof.hospitals || []
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>就诊医院与多学科团队</h2><p>记录消化内镜中心、血管畸形外科、血液凝血科与儿科随访信息</p></div>' +
+        '<div class="card-head"><div><h2>就诊医院与多学科随访团队</h2><p>记录小儿神经内科/癫痫中心、临床营养科（生酮饮食）、小儿眼科（ERG）与神经康复科信息</p></div>' +
         '<button type="button" class="btn-primary" data-action="add-hospital">＋ 添加医院</button></div>' +
         '<ul class="list">' + (hosps.map(function (h) {
           return '<li><div><strong>' + esc(h.name) + '</strong><small>' + esc(h.dept || '') + ' · ' + esc(h.contact || '') + '</small></div></li>'
@@ -908,7 +936,7 @@
     }
     var preps = filterPublicRecords(prof.visitPrep)
     return '<section class="card">' +
-      '<div class="card-head"><div><h2>复诊问题清单与脱敏导出</h2><p>已自动排除全部私密记录（filterPublicRecords）</p></div>' +
+      '<div class="card-head"><div><h2>小儿神经复诊问题清单与脱敏导出</h2><p>已自动排除全部私密记录（filterPublicRecords）</p></div>' +
       '<div class="toolbar">' +
         '<button type="button" class="btn-primary" data-action="add-prep">＋ 添加问题</button>' +
         '<button type="button" class="btn-ghost" data-action="draft-visit">送到 AI 整理</button>' +
@@ -931,11 +959,11 @@
     if (sub === 'snapshot') {
       var meta = data().TRIAL_SNAPSHOT_META || {}
       return '<section class="card">' +
-        '<div class="card-head"><div><h2>临床试验快照状态</h2><p>离线快照来源与条数说明</p></div></div>' +
+        '<div class="card-head"><div><h2>临床试验快照状态</h2><p>离线快照来源与条数说明（严禁含健康受试者/预防性疫苗研究）</p></div></div>' +
         '<div class="kv-grid">' +
-          '<div><span>快照日期</span><strong>' + esc(meta.snapshotDate || '2026-11-25') + '</strong></div>' +
-          '<div><span>去重入库条数</span><strong>' + esc(state.trialSnapshotTotal || meta.totalCount || 37) + ' 条</strong></div>' +
-          '<div><span>中国研究中心</span><strong>' + esc(meta.chinaSiteCount || 6) + ' 条</strong></div>' +
+          '<div><span>快照日期</span><strong>' + esc(meta.snapshotDate || '2026-11-26') + '</strong></div>' +
+          '<div><span>去重入库条数</span><strong>' + esc(state.trialSnapshotTotal || meta.totalCount || 35) + ' 条</strong></div>' +
+          '<div><span>中国研究中心</span><strong>' + esc(meta.chinaSiteCount != null ? meta.chinaSiteCount : 0) + ' 条</strong></div>' +
           '<div><span>数据源</span><strong>' + esc(meta.source || 'ClinicalTrials.gov API v2') + '</strong></div>' +
         '</div>' +
       '</section>'
@@ -943,7 +971,7 @@
     return '<section class="card">' +
       '<div class="card-head"><div><h2>本机安全资料目录</h2><p>严禁选择用户主目录、桌面、下载文件夹或系统临时目录</p></div></div>' +
       '<div class="toolbar">' +
-        '<input id="data-root-input" type="text" value="' + esc(state.dataRoot || '') + '" placeholder="/Users/你的名字/Documents/brbns-data">' +
+        '<input id="data-root-input" type="text" value="' + esc(state.dataRoot || '') + '" placeholder="/Users/你的名字/Documents/west-syndrome-data">' +
         '<button type="button" class="btn-primary" data-action="save-root">保存目录</button>' +
       '</div>' +
     '</section>'
@@ -1002,21 +1030,22 @@
   }
 
   function openTreatmentDialog() {
-    var today = data().TODAY || '2026-11-25'
-    openDialog('记录新治疗事件（West 综合征专科）',
+    var today = data().TODAY || '2026-11-26'
+    openDialog('记录新治疗事件（West 综合征 / IESS 专科）',
       '<label>治疗类别<select name="courseKind">' +
-        '<option value="sirolimus">mTOR 抑制剂（氨己烯酸 / ACTH Sirolimus / 雷帕霉素）</option>' +
-        '<option value="endoscopy_hemostasis">消化内镜微创止血（小肠镜聚多卡醇泡沫硬化 / 套扎 / 钛夹）</option>' +
-        '<option value="bowel_sparing_surgery">保肠原则外科手术（楔形切除 / 肠套叠急诊）</option>' +
-        '<option value="iron_transfusion">静脉/口服补铁与红细胞输注支持</option>' +
-        '<option value="lmwh_lic">LIC 围操作期低分子肝素（LMWH）桥接抗凝</option>' +
-        '<option value="cutaneous_sclero_laser">体表/口腔病灶经皮硬化或 Nd:YAG 激光</option>' +
+        '<option value="acth">促肾上腺皮质激素（ACTH 静脉滴注/肌注）</option>' +
+        '<option value="prednisolone">大剂量口服泼尼松龙 / 泼尼松阶梯减停</option>' +
+        '<option value="vigabatrin">氨己烯酸（Vigabatrin / 喜保宁 · TSC 首选）</option>' +
+        '<option value="ketogenic_diet">经典生酮饮食（3:1 / 4:1 生酮配方奶）</option>' +
+        '<option value="asm_adjunct">伴随抗癫痫药（左乙拉西坦 / 丙戊酸 / 托吡酯 / 氯巴占）</option>' +
+        '<option value="epilepsy_surgery">致痫灶外科评估 / 切除术 / VNS</option>' +
+        '<option value="vitamin_b6">大剂量维生素 B6 试验性排查</option>' +
       '</select></label>' +
-      '<label>简短标题（用于一图秀泳道）<input name="title" required placeholder="如 氨己烯酸 / ACTH 0.8mg/m² / 双气囊小肠镜硬化 / LMWH桥接"></label>' +
+      '<label>简短标题（用于一图秀泳道）<input name="title" required placeholder="如 ACTH 2.0IU/kg/d 冲击 / 氨己烯酸 1000mg/d / 3:1 生酮饮食"></label>' +
       '<label>开始日期<input name="startDate" type="date" value="' + esc(today) + '" required></label>' +
       '<label>结束日期（进行中留空）<input name="endDate" type="date"></label>' +
-      '<label>完整方案原话<textarea name="regimenText" rows="2" placeholder="如 氨己烯酸 / ACTH口服溶液 0.8 mg/m² q12h 维持谷浓度 5–10 mmHg"></textarea></label>' +
-      '<label>安全或剂量备注<input name="cumulativeNote" placeholder="如 禁西柚汁与活疫苗 / 术后观察迟发穿孔 / 保留肠管说明"></label>',
+      '<label>完整医嘱方案原话<textarea name="regimenText" rows="2" placeholder="如 氨己烯酸 50mg/kg/d 起始 3 天加至 125mg/kg/d，或泼尼松龙 40mg/d 满 14 天阶梯减停"></textarea></label>' +
+      '<label>安全或随访备注<input name="cumulativeNote" placeholder="如 禁活疫苗与严禁骤停 / 每 3 月查闪光 ERG 与 MRI"></label>',
       function (fd) {
         var payload = {
           courseKind: fd.get('courseKind'),
@@ -1036,7 +1065,7 @@
   }
 
   function openLabDialog() {
-    var today = data().TODAY || '2026-11-25'
+    var today = data().TODAY || '2026-11-26'
     var opts = metricDefs().map(function (m) {
       return '<option value="' + esc(m.key) + '">' + esc(m.title) + '（' + esc(m.unit) + '）</option>'
     }).join('')
@@ -1044,8 +1073,8 @@
       '<label>指标<select name="metricKey">' + opts + '</select></label>' +
       '<label>日期<input name="date" type="date" value="' + esc(today) + '" required></label>' +
       '<label>数值<input name="value" type="number" step="0.01" required></label>' +
-      '<label>分轨阶段<input name="carePhase" value="氨己烯酸 / ACTH靶向期"></label>' +
-      '<label>检测方法/机构<input name="org" placeholder="如 检验科 / 胶囊内镜中心"></label>',
+      '<label>随访阶段<input name="carePhase" value="氨己烯酸维持期"></label>' +
+      '<label>检测方法/机构<input name="org" placeholder="如 神经电生理室 / 儿科检验科 / 家长自录"></label>',
       function (fd) {
         var def = metricByKey(fd.get('metricKey'))
         var payload = {
@@ -1054,7 +1083,7 @@
           value: Number(fd.get('value')),
           unit: def ? def.unit : '',
           carePhase: fd.get('carePhase'),
-          org: fd.get('org') || '本人自录'
+          org: fd.get('org') || '家长自录'
         }
         curProfile().labs.push(payload)
         persistRecord('lab', payload, false).then(function () {
@@ -1065,14 +1094,14 @@
   }
 
   function openCreateSubjectDialog() {
-    openDialog('新建患者随访档案',
-      '<label>档案名称或昵称<input name="name" required placeholder="如 小海（IESS / West 综合征）"></label>' +
-      '<label>年龄（岁）<input name="ageYears" type="number" min="0" max="120" placeholder="如 8"></label>' +
-      '<label>临床受累与基因备注<input name="meta" placeholder="如 儿童多发小肠 IESS / West 综合征 · TEK 双突变 · 随访中"></label>',
+    openDialog('新建患儿随访档案',
+      '<label>患儿小名或档案名<input name="name" required placeholder="如 乐乐（6 月龄 · IESS）"></label>' +
+      '<label>年龄（岁，婴儿可填 0 或 1）<input name="ageYears" type="number" min="0" max="18" placeholder="如 1"></label>' +
+      '<label>病因基因与随访备注<input name="meta" placeholder="如 6 月龄 · TSC2 / CDKL5 / HIE · 一线治疗随访中"></label>',
       function (fd) {
         var name = String(fd.get('name') || '').trim()
         var ageYears = fd.get('ageYears') ? Number(fd.get('ageYears')) : null
-        var meta = String(fd.get('meta') || '').trim() || 'West 综合征随访档案'
+        var meta = String(fd.get('meta') || '').trim() || 'West 综合征 / IESS 随访档案'
         if (!name) return
         if (location.protocol !== 'file:' && global.WEST_LIVE_API) {
           fetch(apiUrl('/api/subjects'), {
@@ -1083,9 +1112,9 @@
             var newProf = {
               id: res.profileKey || ('local-' + Date.now()),
               name: name, ageYears: ageYears, meta: meta, isDemo: false,
-              headline: '个人本机 IESS / West 综合征 随访档案',
-              genetics: [], giEndoscopyAssessments: [], treatments: [], labs: [],
-              giBleedLogs: [], licCoagLogs: [], sirolimusTdmLogs: [], ironTransfusionLogs: [],
+              headline: '个人本机 West 综合征 / IESS 随访档案',
+              genetics: [], eegMriAssessments: [], treatments: [], labs: [],
+              spasmClusterLogs: [], acthSteroidSafetyLogs: [], vigabatrinVisionLogs: [], devMilestoneLogs: [],
               meds: [], visitPrep: [], feelings: [], reports: [], docs: [], hospitals: [], savedTrials: []
             }
             data().profiles.push(newProf)
@@ -1096,9 +1125,9 @@
           var newId = 'local-' + Date.now()
           data().profiles.push({
             id: newId, name: name, ageYears: ageYears, meta: meta, isDemo: false,
-            headline: '个人本机 IESS / West 综合征 随访档案',
-            genetics: [], giEndoscopyAssessments: [], treatments: [], labs: [],
-            giBleedLogs: [], licCoagLogs: [], sirolimusTdmLogs: [], ironTransfusionLogs: [],
+            headline: '个人本机 West 综合征 / IESS 随访档案',
+            genetics: [], eegMriAssessments: [], treatments: [], labs: [],
+            spasmClusterLogs: [], acthSteroidSafetyLogs: [], vigabatrinVisionLogs: [], devMilestoneLogs: [],
             meds: [], visitPrep: [], feelings: [], reports: [], docs: [], hospitals: [], savedTrials: []
           })
           state.profileId = newId
@@ -1187,39 +1216,96 @@
         openTreatmentDialog()
       } else if (act === 'add-lab') {
         openLabDialog()
-      } else if (act === 'add-bleed') {
-        var today = data().TODAY || '2026-11-25'
-        openDialog('记录消化道出血与便潜血评分（0–4 分）',
-          '<label>日期<input name="loggedOn" type="date" value="' + esc(today) + '" required></label>' +
-          '<label>出血临床评分（0–4 分离散量表）<input name="bleedScore" type="number" min="0" max="4" value="0" required></label>' +
-          '<label>大便颜色与 FIT 免疫法潜血说明<input name="stoolColorNote" placeholder="如 大便黄软，FIT 阴性（口服铁剂色暗请用 FIT）"></label>' +
-          '<label>备注（腹痛/输血）<input name="note" placeholder="如 无腹痛，无需输血"></label>',
+      } else if (act === 'add-spasm') {
+        var todayS = data().TODAY || '2026-11-26'
+        openDialog('打卡觉醒期成串痉挛与家庭视频',
+          '<label>日期<input name="loggedOn" type="date" value="' + esc(todayS) + '" required></label>' +
+          '<label>当日痉挛总串数（串/d）<input name="clusterCount" type="number" min="0" value="0" required></label>' +
+          '<label>每串大约下数<input name="spasmsPerCluster" type="number" min="0" value="0"></label>' +
+          '<label>发作时段<input name="wakeTimingNote" placeholder="如 晨起刚醒 / 午睡欲睡前"></label>' +
+          '<label>动作表现与视频文件名<input name="semiologyNote" placeholder="如 屈曲点头抱球，视频 2026-11-26.mp4"></label>',
           function (fd) {
-            var p = { loggedOn: fd.get('loggedOn'), bleedScore: Number(fd.get('bleedScore')), stoolColorNote: fd.get('stoolColorNote'), note: fd.get('note') }
-            curProfile().giBleedLogs.push(p)
-            curProfile().labs.push({ metricKey: 'BASED_EEG_SCORE', date: p.loggedOn, value: p.bleedScore, unit: '分', org: '本人/家长自录' })
-            persistRecord('gi_bleed', p, false).then(function () { closeDialog(); render(); toast('已记录BASED 评分') })
+            var p = {
+              loggedOn: fd.get('loggedOn'),
+              clusterCount: Number(fd.get('clusterCount')),
+              spasmsPerCluster: Number(fd.get('spasmsPerCluster') || 0),
+              wakeTimingNote: fd.get('wakeTimingNote'),
+              semiologyNote: fd.get('semiologyNote')
+            }
+            curProfile().spasmClusterLogs.push(p)
+            curProfile().labs.push({ metricKey: 'DAILY_SPASM_CLUSTERS', date: p.loggedOn, value: p.clusterCount, unit: '串/d', org: '家长自录' })
+            persistRecord('spasm_cluster', p, false).then(function () { closeDialog(); render(); toast('已记录成串痉挛日志') })
           }
         )
-      } else if (act === 'add-lic') {
-        var todayL = data().TODAY || '2026-11-25'
-        openDialog('记录 LIC 凝血与围内镜抗凝防线',
-          '<label>日期<input name="loggedOn" type="date" value="' + esc(todayL) + '" required></label>' +
-          '<label>血清钾（μg/mL FEU）<input name="dDimerFeu" type="number" step="0.01" required></label>' +
-          '<label>VGB 日剂量（g/L，&lt;1.00 红线）<input name="fibrinogenGl" type="number" step="0.01" required></label>' +
-          '<label>LMWH/抗凝桥接方案备注<input name="anticoagRegimenText" placeholder="如 依诺肝素围小肠镜桥接 10 天"></label>',
+      } else if (act === 'add-acth') {
+        var todayA = data().TODAY || '2026-11-26'
+        openDialog('记录 ACTH / 激素四防监测',
+          '<label>日期<input name="loggedOn" type="date" value="' + esc(todayA) + '" required></label>' +
+          '<label>安静收缩压（mmHg，&gt;105 预警）<input name="bpSystolicMmhg" type="number" step="1" required></label>' +
+          '<label>血清钾（mmol/L，&lt;3.5 低钾预警）<input name="serumPotassiumMmol" type="number" step="0.01" required></label>' +
+          '<label>空腹血糖（mmol/L）<input name="fastingGlucoseMmol" type="number" step="0.1"></label>' +
+          '<label>当前激素方案与减停阶段<input name="steroidRegimenText" placeholder="如 ACTH 2.0IU/kg/d 或泼尼松龙 40mg/d"></label>',
           function (fd) {
-            var p = { loggedOn: fd.get('loggedOn'), dDimerFeu: Number(fd.get('dDimerFeu')), fibrinogenGl: Number(fd.get('fibrinogenGl')), anticoagRegimenText: fd.get('anticoagRegimenText') }
-            curProfile().licCoagLogs.push(p)
-            curProfile().labs.push({ metricKey: 'SERUM_POTASSIUM', date: p.loggedOn, value: p.dDimerFeu, unit: 'μg/mL', org: '检验科' })
-            curProfile().labs.push({ metricKey: 'VGB_DAILY_DOSE', date: p.loggedOn, value: p.fibrinogenGl, unit: 'g/L', org: '检验科' })
-            persistRecord('lic_coag', p, false).then(function () { closeDialog(); render(); toast('已记录 LIC 凝血数据') })
+            var p = {
+              loggedOn: fd.get('loggedOn'),
+              bpSystolicMmhg: Number(fd.get('bpSystolicMmhg')),
+              serumPotassiumMmol: Number(fd.get('serumPotassiumMmol')),
+              fastingGlucoseMmol: fd.get('fastingGlucoseMmol') ? Number(fd.get('fastingGlucoseMmol')) : null,
+              steroidRegimenText: fd.get('steroidRegimenText'),
+              vaccineHoldFlag: true
+            }
+            curProfile().acthSteroidSafetyLogs.push(p)
+            curProfile().labs.push({ metricKey: 'SYSTOLIC_BP', date: p.loggedOn, value: p.bpSystolicMmhg, unit: 'mmHg', org: '门诊/病房' })
+            curProfile().labs.push({ metricKey: 'SERUM_POTASSIUM', date: p.loggedOn, value: p.serumPotassiumMmol, unit: 'mmol/L', org: '检验科' })
+            if (p.fastingGlucoseMmol != null) curProfile().labs.push({ metricKey: 'FASTING_GLUCOSE', date: p.loggedOn, value: p.fastingGlucoseMmol, unit: 'mmol/L', org: '检验科' })
+            persistRecord('acth_safety', p, false).then(function () { closeDialog(); render(); toast('已记录 ACTH / 激素四防数据') })
+          }
+        )
+      } else if (act === 'add-vgb') {
+        var todayV = data().TODAY || '2026-11-26'
+        openDialog('记录氨己烯酸（Vigabatrin）ERG 与 MRI 随访',
+          '<label>随访日期<input name="assessedOn" type="date" value="' + esc(todayV) + '" required></label>' +
+          '<label>氨己烯酸日剂量（mg/d）<input name="vgbDailyDoseMg" type="number" step="25" required></label>' +
+          '<label>累计用药月数<input name="cumulativeMonths" type="number" step="0.1" placeholder="如 3.5"></label>' +
+          '<label>闪光 ERG / 眼底观察<input name="ergVisualNote" placeholder="如 30Hz 闪烁 ERG 正常，追视灵敏"></label>' +
+          '<label>头颅 MRI T2/DWI 基底节结论<input name="mriT2BasalNote" placeholder="如 丘脑与苍白球未见 VABAM 异常高信号"></label>',
+          function (fd) {
+            var p = {
+              assessedOn: fd.get('assessedOn'),
+              vgbDailyDoseMg: Number(fd.get('vgbDailyDoseMg')),
+              cumulativeMonths: fd.get('cumulativeMonths') ? Number(fd.get('cumulativeMonths')) : null,
+              ergVisualNote: fd.get('ergVisualNote'),
+              mriT2BasalNote: fd.get('mriT2BasalNote')
+            }
+            curProfile().vigabatrinVisionLogs.push(p)
+            curProfile().labs.push({ metricKey: 'VGB_DAILY_DOSE', date: p.assessedOn, value: p.vgbDailyDoseMg, unit: 'mg/d', org: '小儿神经科' })
+            persistRecord('vgb_vision', p, false).then(function () { closeDialog(); render(); toast('已记录氨己烯酸安全随访') })
+          }
+        )
+      } else if (act === 'add-dev') {
+        var todayD = data().TODAY || '2026-11-26'
+        openDialog('记录神经发育商与里程碑',
+          '<label>日期<input name="loggedOn" type="date" value="' + esc(todayD) + '" required></label>' +
+          '<label>发育商 DQ 评分（分）<input name="dqScore" type="number" min="0" max="150" required></label>' +
+          '<label>眼神追视与社交逗笑<input name="eyeContactNote" placeholder="如 追视灵动，主动咯咯笑"></label>' +
+          '<label>抬头 / 翻身 / 独坐大运动<input name="grossMotorNote" placeholder="如 可稳定独坐并双手抓握"></label>',
+          function (fd) {
+            var p = {
+              loggedOn: fd.get('loggedOn'),
+              scaleKind: 'gesell',
+              dqScore: Number(fd.get('dqScore')),
+              eyeContactNote: fd.get('eyeContactNote'),
+              grossMotorNote: fd.get('grossMotorNote')
+            }
+            curProfile().devMilestoneLogs.push(p)
+            curProfile().labs.push({ metricKey: 'DEV_DQ_SCORE', date: p.loggedOn, value: p.dqScore, unit: '分', org: '小儿康复科' })
+            persistRecord('dev_milestone', p, false).then(function () { closeDialog(); render(); toast('已记录发育商与里程碑') })
           }
         )
       } else if (act === 'add-prep') {
-        openDialog('添加复诊问题',
-          '<label>问题内容<textarea name="content" rows="3" required placeholder="输入下次门诊想问医生的问题"></textarea></label>' +
-          '<label>关联指标或来源<input name="sourceRef" placeholder="如 空腹血糖 / VGB 日剂量 / 胶囊内镜"></label>',
+        openDialog('添加小儿神经复诊问题',
+          '<label>问题内容<textarea name="content" rows="3" required placeholder="输入下次小儿神经门诊想问医生的问题"></textarea></label>' +
+          '<label>关联指标或来源<input name="sourceRef" placeholder="如 BASED 脑电评分 / ACTH 血钾 / VGB 满 6 个月评估"></label>',
           function (fd) {
             var p = { kind: 'question', content: fd.get('content'), sourceRef: fd.get('sourceRef'), addedOn: data().TODAY }
             curProfile().visitPrep.push(p)
@@ -1228,19 +1314,19 @@
         )
       } else if (act === 'add-feeling') {
         openDialog('写私密记录（默认 is_private=1）',
-          '<label>主题<input name="topic" placeholder="如 黑便焦虑 / 皮肤蓝疱社交困扰"></label>' +
+          '<label>主题<input name="topic" placeholder="如 晨起紧张焦虑 / 激素期照护疲惫"></label>' +
           '<label>内容<textarea name="body" rows="4" required></textarea></label>',
           function (fd) {
-            var p = { kind: 'feel', date: data().TODAY, topic: fd.get('topic'), body: fd.get('body'), author: '本人', private: true }
+            var p = { kind: 'feel', date: data().TODAY, topic: fd.get('topic'), body: fd.get('body'), author: '家长', private: true }
             curProfile().feelings.push(p)
             persistRecord('feelings', p, true).then(function () { closeDialog(); render(); toast('已保存私密记录（严格隔离）') })
           }
         )
       } else if (act === 'add-hospital') {
-        openDialog('添加就诊医院与团队',
-          '<label>医院名称<input name="name" required placeholder="如 北京协和医院 / 复旦儿科 / 上海仁济"></label>' +
-          '<label>科室<input name="dept" placeholder="如 消化内镜中心 / 血管畸形多学科门诊"></label>' +
-          '<label>随访频率备注<input name="contact" placeholder="如 每 8–12 周复查血常规与谷浓度"></label>',
+        openDialog('添加就诊医院与多学科团队',
+          '<label>医院名称<input name="name" required placeholder="如 某儿童医学中心 / 某省儿童医院"></label>' +
+          '<label>科室<input name="dept" placeholder="如 小儿神经内科 / 临床营养科（生酮） / 小儿眼科"></label>' +
+          '<label>随访频率备注<input name="contact" placeholder="如 每 4 周复诊 V-EEG，每 3 月复查 ERG"></label>',
           function (fd) {
             var p = { name: fd.get('name'), dept: fd.get('dept'), contact: fd.get('contact') }
             curProfile().hospitals.push(p)
@@ -1252,7 +1338,7 @@
         )
       } else if (act === 'add-report') {
         openDialog('登记报告原文',
-          '<label>报告标题<input name="title" required placeholder="如 小肠胶囊内镜或病灶组织 TEK 测序报告"></label>' +
+          '<label>报告标题<input name="title" required placeholder="如 4 小时清醒+睡眠 V-EEG 或 Trio-WES 基因报告"></label>' +
           '<label>报告日期<input name="date" type="date" value="' + esc(data().TODAY) + '"></label>' +
           '<label>原话摘录<textarea name="finding" rows="3"></textarea></label>',
           function (fd) {
@@ -1266,9 +1352,9 @@
         var genD = (profD.genetics && profD.genetics[0]) || {}
         var qs = filterPublicRecords(profD.visitPrep).map(function (q, i) { return (i + 1) + '. ' + q.content }).join('\n')
         var draft = [
-          '【复诊整理请求 · 仅含公开非私密记录】',
-          '档案：' + profD.name + '（IESS / West 综合征 · ' + (genD.tekVariantText || '未录入基因位点') + '）',
-          '医生原话计划：' + (profD.actionPlan || '无'),
+          '【小儿神经复诊整理请求 · 仅含公开非私密记录】',
+          '档案：' + profD.name + '（West 综合征 / IESS · ' + (genD.geneVariantText || '未录入病因基因') + '）',
+          '主治医生原话计划：' + (profD.actionPlan || '无'),
           '待问问题：\n' + (qs || '暂无'),
           '请帮我把以上公开记录整理成便于面诊沟通的要点清单，不做诊断或用药建议。'
         ].join('\n\n')
@@ -1291,7 +1377,7 @@
             .then(function (d) { state.mineruConfigured = true; state.mineruMasked = d.masked || '***'; render(); toast('MinerU Token 已保存') })
         } else { state.mineruConfigured = true; state.mineruMasked = 'demo***'; render(); toast('演示态已记录') }
       } else if (act === 'mineru-demo') {
-        state.mineruCandidates.push({ id: 'cand-' + Date.now(), target: 'lab', metricKey: 'FASTING_GLUCOSE', date: data().TODAY, value: 8.1, unit: 'mmHg', source: '空腹血糖复查示例.pdf', note: '待人工核对' })
+        state.mineruCandidates.push({ id: 'cand-' + Date.now(), target: 'lab', metricKey: 'FASTING_GLUCOSE', date: data().TODAY, value: 4.8, unit: 'mmol/L', source: '儿科空腹血糖复查示例.pdf', note: '待人工核对' })
         state.page = 'records'; state.sub.records = 'candidates'; render(); toast('已抽取 1 条候选记录，请人工核对')
       }
     })
@@ -1392,7 +1478,7 @@
       title: '报告详情',
       render: function (el) {
         var rep = state._pvReport || filterPublicRecords(curProfile().reports)[0] || {}
-        el.innerHTML = '<div class="card"><h2>' + esc(rep.title || 'IESS / West 综合征 基因与内镜报告') + '</h2>' +
+        el.innerHTML = '<div class="card"><h2>' + esc(rep.title || 'West 综合征 / IESS 基因与 V-EEG 报告') + '</h2>' +
           '<p class="muted">报告日期：' + esc(rep.date || rep.reportedOn || '—') + ' · 来源状态：' + esc(rep.sourceState || '原件已登记') + '</p>' +
           '<div class="quote-box"><strong>关键摘录：</strong>' + esc(rep.finding || rep.keyFinding || '暂无摘录') + '</div>' +
           '<p style="margin-top:12px"><button type="button" class="pv-btn" data-pv-raw="1">查看报告原文 →</button></p></div>'
@@ -1418,7 +1504,7 @@
     })
     pv.define({
       key: 'labs',
-      title: '化验记录',
+      title: '监测明细记录',
       render: function (el) {
         el.innerHTML = renderMetrics(curProfile(), 'table')
       }

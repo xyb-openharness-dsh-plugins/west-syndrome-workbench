@@ -1,15 +1,15 @@
-/* West 综合征 / 婴儿癫痫痉挛（BRBNS · 小痉宝 WestPal · 罕见病 #86 / 国家目录 #509）规范化数据模型（schema.sql / 0001_initial）
+/* West 综合征 / 婴儿癫痫痉挛综合征（IESS · 小痉宝 WestPal · 罕见病 #86 / 国家目录 #509）规范化数据模型（schema.sql / 0001_initial）
  *
  * 家族四条契约：
- *   1. 看法恒不为结论（viewpoints 只是患者/照护者视角记录，无 is_conclusion 列）；
+ *   1. 看法恒不为结论（viewpoints 只是家长/照护者视角记录，无 is_conclusion 列）；
  *   2. 显式 null ≠ 0：未知日期、缺失测量值一律 NULL，不用空串或 0 冒充；
  *   3. 更正只新增版本，不覆盖（事实表带 ver 与 superseded_by，历史行保留）；
  *   4. 事实四层不合并（原始文件 / 导入候选 / 核对事实 / 指标观测分表存放）。
  *
- * BRBNS 数据层红线（0 判读列）：
+ * IESS / West 综合征数据层红线（0 判读列）：
  *   A. 全库不设任何判读类、分期推算类、危险度类或入选资格类列名；
- *   B. 皮肤三类经典静脉畸形分布、胃肠道各段病灶分布、病灶组织高深度 NGS/ddPCR TEK(TIE2) 体细胞顺式双突变及 VAF % 仅原话照录，工作台绝不推算；
- *   C. 血红蛋白、血清铁蛋白、D-二聚体、血浆纤维蛋白原、西罗莫司全血谷浓度、空腹甘油三酯、内镜可视病灶数与消化道出血评分仅存客观数值与自带参考区间，不作自动判定；
+ *   B. 病因与致病基因（TSC1/TSC2、CDKL5、STXBP1、ARX、HIE 等）、V-EEG BASED 评分（0–5 分离散量表）与头颅 MRI 报告仅原话照录，工作台绝不推算；
+ *   C. 每日痉挛串数、BASED 脑电图评分、收缩压、空腹血糖、血清钾、氨己烯酸日剂量、伴随抗癫痫药谷浓度与发育商仅存客观数值与自带参考区间，不作自动判定；
  *   D. 临床试验匹配仅存核对项数（matched_count / checked_count / unknown_count），pct 读时计算；
  *   E. 私密记录三出口隔离：所有含隐私敏感风险的表均设 is_private（feelings_logs 缺省为 1），
  *      读模型看板摘要 / 复诊导出 / AI 上下文三出口共用同一 filterPublicRecords() 强制排除 is_private=1。
@@ -23,12 +23,12 @@ CREATE TABLE IF NOT EXISTS subjects (
   profile_key   TEXT PRIMARY KEY,
   name          TEXT NOT NULL,
   age_years     INTEGER,
-  age_group     TEXT,            -- pediatric / adult
-  meta          TEXT,            -- 侧栏第二行（如 儿童多发小肠 BRBNS · TEK 双突变 · 西罗莫司随访）
+  age_group     TEXT,            -- infant / toddler / pediatric
+  meta          TEXT,            -- 侧栏第二行（如 7.5 月龄 · TSC2 结节性硬化相关 IESS · 氨己烯酸达标随访）
   headline      TEXT,            -- 看板顶部客观事实摘要
-  anchor_date   TEXT,            -- 西罗莫司启动或小肠镜硬化/手术锚点（YYYY-MM-DD，无则 NULL）
-  anchor_label  TEXT,            -- 如「西罗莫司靶向止血启动起点」「双气囊小肠镜硬化套扎起点」
-  action_plan   TEXT,            -- 医生行动计划【原话照录】，界面不生成；无则 NULL
+  anchor_date   TEXT,            -- 首次痉挛起病或一线启动锚点（YYYY-MM-DD，无则 NULL）
+  anchor_label  TEXT,            -- 如「14天黄金窗 · 氨己烯酸一线启动」「ACTH 静脉冲击启动起点」
+  action_plan   TEXT,            -- 主治医生行动计划【原话照录】，界面不生成；无则 NULL
   dash_keys     TEXT,            -- JSON 数组：看板快捷卡键序
   created_on    TEXT,
   is_demo       INTEGER NOT NULL DEFAULT 0
@@ -45,13 +45,13 @@ CREATE TABLE IF NOT EXISTS section_titles (
 CREATE TABLE IF NOT EXISTS metric_defs (
   key           TEXT PRIMARY KEY,
   title         TEXT NOT NULL,
-  category      TEXT NOT NULL,   -- anemia_iron / lic_coag / sirolimus_tdm / gi_burden
+  category      TEXT NOT NULL,   -- spasm_eeg / steroid_safety / electrolyte_vgb / asm_dev
   unit          TEXT NOT NULL,
   decimals      INTEGER NOT NULL DEFAULT 1,
-  chart_mode    TEXT NOT NULL DEFAULT 'curve', -- curve（数值平滑曲线） / discrete_node（分类自评只画节点不连线）
+  chart_mode    TEXT NOT NULL DEFAULT 'curve', -- curve（数值平滑曲线） / discrete_node（BASED 0–5 离散节点不连线）
   change_mode   TEXT NOT NULL DEFAULT 'pct',   -- pct（相对百分比） / abs（绝对差值）
   color         TEXT NOT NULL,
-  ctcae_term    TEXT,            -- 关联 CTCAE v5.0 条目（如 贫血 / 高甘油三酯血症），无则 NULL
+  ctcae_term    TEXT,            -- 关联不良事件术语（如 高血压 / 低钾血症 / 高血糖），无则 NULL
   note          TEXT,
   ord           INTEGER NOT NULL DEFAULT 0
 );
@@ -66,20 +66,20 @@ CREATE TABLE IF NOT EXISTS metric_group_titles (
 
 /* ---------- 二、核心化验与监测指标（1） ---------- */
 
-/* 血常规、铁蛋白、凝血、TDM、血脂、内镜病灶计数与出血评分时序 */
+/* 痉挛串数、BASED 脑电评分、血压、血糖、血钾、VGB 日剂量、ASM 谷浓度与发育商时序 */
 CREATE TABLE IF NOT EXISTS lab_results (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   profile_key   TEXT NOT NULL REFERENCES subjects(profile_key),
   metric_key    TEXT NOT NULL REFERENCES metric_defs(key),
   measured_on   TEXT,            -- YYYY-MM-DD，未知则 NULL
-  care_phase    TEXT,            -- 基线评估期 / 西罗莫司靶向期 / 围内镜LMWH桥接期 / 铁剂随访期
+  care_phase    TEXT,            -- 基线评估期 / 14天一线窗口期 / ACTH冲击期 / 激素阶梯减停期 / 氨己烯酸维持期 / 生酮饮食期
   value         REAL,            -- 数值型测量值
   value_text    TEXT,            -- 补充文本，与 value 可并存或二选一
   unit          TEXT,
   ref_low       REAL,            -- 本张检验/评估单自带参考下限
   ref_high      REAL,            -- 本张检验/评估单自带参考上限
-  method        TEXT,            -- 血细胞分析仪 / 化学发光法 / 免疫比浊法FEU / Clauss法 / LC-MS/MS / 酶法 / 胶囊与小肠镜 / 自评量表
-  org           TEXT,            -- 检验/内镜机构或「本人自录」
+  method        TEXT,            -- 家庭视频计数 / 清醒+睡眠V-EEG(2021 BASED) / 婴儿袖带血压 / 静脉空腹血糖 / 电解质 / 医嘱剂量 / LC-MS/MS / Gesell发育量表
+  org           TEXT,            -- 儿科神经中心/检验科或「家长自录」
   report_id     TEXT,
   is_private    INTEGER NOT NULL DEFAULT 0,
   note          TEXT,
@@ -87,22 +87,22 @@ CREATE TABLE IF NOT EXISTS lab_results (
   superseded_by INTEGER
 );
 
-/* ---------- 三、BRBNS 专属临床实体（7） ---------- */
+/* ---------- 三、West 综合征 / IESS 专属临床实体（7） ---------- */
 
-/* 1. BRBNS 皮肤/消化道受累分布与 TEK（TIE2）体细胞双突变原话照录 */
-CREATE TABLE IF NOT EXISTS brbns_genetics (
+/* 1. IESS 病因学分类、致病基因（TSC1/TSC2/CDKL5/STXBP1/ARX/HIE）与起病窗口原话照录 */
+CREATE TABLE IF NOT EXISTS west_genetics_etiology (
   id                          INTEGER PRIMARY KEY AUTOINCREMENT,
   profile_key                 TEXT NOT NULL REFERENCES subjects(profile_key),
-  specimen_date               TEXT,            -- 分子检测报告日期
-  sample_source               TEXT NOT NULL,   -- lesion_tissue_ngs / blood_neg_clinical / not_tested
-  tek_variant_text            TEXT,            -- 如 TEK c.2690A>G (p.Tyr897Cys) + c.2743C>T (p.Arg915Cys) 顺式双突变
-  vaf_pct                     REAL,            -- 等位基因突变频率 VAF %
-  sequencing_method_text      TEXT,            -- 如 病灶组织高深度靶向 NGS（≥1000×） / ddPCR
-  cutaneous_distribution_json TEXT,            -- JSON 对象：皮肤三类经典病灶形态与分布
-  gi_segments_json            TEXT,            -- JSON 数组：受累胃肠道节段（stomach/duodenum/jejunum/ileum/colon_rectum）
-  extra_gi_organs_json        TEXT,            -- JSON 数组：肠道外受累脏器（liver_spleen/cns_brain_spine/airway_larynx_pleura 等）
-  transfusion_iron_json       TEXT,            -- JSON 对象：输血史、最低 Hb、补铁方案与肠套叠史
-  lic_baseline_json           TEXT,            -- JSON 对象：基线 LIC 与静脉石状态
+  specimen_date               TEXT,            -- 基因/代谢/病因评估报告日期
+  etiology_category           TEXT NOT NULL,   -- structural_genetic_tsc / genetic_dee / acquired_hie / metabolic / unknown
+  gene_variant_text           TEXT,            -- 如 TSC2 c.2714G>A (p.Arg905Gln) 新生杂合变异 / STXBP1 待验证 / 围产期 HIE
+  sequencing_method_text      TEXT,            -- 如 家系全外显子组测序(Trio-WES) + CMA + 血尿串联质谱
+  onset_age_months            REAL,            -- 首次痉挛起病月龄
+  lead_time_days              INTEGER,         -- 起病至启动一线治疗天数（关注 ≤14 天黄金窗口）
+  spasm_semiology_text        TEXT,            -- 痉挛动作表型原话（屈曲点头抱球样 / 伸展型 / 混合型 / 不对称局灶）
+  neurocutaneous_json         TEXT,            -- JSON 对象：皮肤叶状白斑、心脏横纹肌瘤、头颅结节等原话
+  metabolic_b6_json           TEXT,            -- JSON 对象：大剂量维生素 B6 试验与血尿代谢筛查原话
+  vaccine_guard_json          TEXT,            -- JSON 对象：激素期及停药后减毒活疫苗禁忌提醒状态
   genetics_org                TEXT,
   report_ref                  TEXT,
   is_private                  INTEGER NOT NULL DEFAULT 0,
@@ -111,17 +111,17 @@ CREATE TABLE IF NOT EXISTS brbns_genetics (
   created_on                  TEXT
 );
 
-/* 2. 胃肠镜、小肠胶囊内镜（VCE）与双气囊小肠镜（DBE）病灶评估记录 */
-CREATE TABLE IF NOT EXISTS gi_endoscopy_assessments (
+/* 2. 视频脑电图（V-EEG / 2021 BASED）与头颅 MRI（含氨己烯酸 T2/DWI 基底节监测）评估记录 */
+CREATE TABLE IF NOT EXISTS eeg_mri_assessments (
   id                      INTEGER PRIMARY KEY AUTOINCREMENT,
   profile_key             TEXT NOT NULL REFERENCES subjects(profile_key),
   assessed_on             TEXT NOT NULL,
-  modality                TEXT NOT NULL,   -- capsule_vce / dbe_sbe / gastroscopy / colonoscopy / intraop_endoscopy
-  gi_segments_json        TEXT,            -- JSON 数组：本次检出受累节段
-  lesion_count            INTEGER,         -- 可视脉管病灶总数（个）
-  largest_lesion_mm       REAL,            -- 最大病灶直径（mm）
-  active_bleed_flag       INTEGER DEFAULT 0, -- 是否见活动性渗血或血痂（0 否 / 1 是）
-  endoscopy_note_verbatim TEXT,            -- 内镜报告原话照录（不自动判定）
+  modality                TEXT NOT NULL,   -- veeg_sleep / veeg_routine / brain_mri_3t / mri_vgb_t2 / cardiac_echo
+  based_score             INTEGER,         -- 2021 BASED 脑电图评分（0–5 离散整数，非 V-EEG 为 NULL）
+  hypsarrhythmia_flag     INTEGER DEFAULT 0, -- 报告是否提及高度失律（0 否 / 1 是）
+  sleep_recorded_flag     INTEGER DEFAULT 1, -- V-EEG 是否包含完整睡眠期（0 否 / 1 是）
+  mri_vabam_flag          INTEGER DEFAULT 0, -- MRI 是否提及 VGB 相关 T2/DWI 基底节对称高信号（0 否 / 1 是）
+  report_note_verbatim    TEXT,            -- V-EEG 或 MRI 报告结论原话照录（不自动判定）
   scan_org                TEXT,
   note                    TEXT,
   is_private              INTEGER NOT NULL DEFAULT 0,
@@ -130,19 +130,19 @@ CREATE TABLE IF NOT EXISTS gi_endoscopy_assessments (
   created_on              TEXT
 );
 
-/* 3. 西罗莫司、消化内镜硬化套扎、保肠外科切除、补铁输血与 LIC LMWH 治疗历程 */
+/* 3. ACTH、大剂量泼尼松龙、氨己烯酸、生酮饮食、伴随 ASM 与癫痫外科治疗历程 */
 CREATE TABLE IF NOT EXISTS treatment_courses (
   id               INTEGER PRIMARY KEY AUTOINCREMENT,
   profile_key      TEXT NOT NULL REFERENCES subjects(profile_key),
-  course_kind      TEXT NOT NULL,     -- sirolimus / endoscopy_hemostasis / bowel_sparing_surgery / iron_transfusion / lmwh_lic / cutaneous_sclero_laser / other
-  title            TEXT NOT NULL,     -- 简短标签（用于一图秀泳道，如 西罗莫司 / 小肠镜泡沫硬化 / LMWH桥接 / 静脉蔗糖铁）
-  regimen_text     TEXT,              -- 完整方案原话
+  course_kind      TEXT NOT NULL,     -- acth / prednisolone / vigabatrin / ketogenic_diet / asm_adjunct / epilepsy_surgery / vitamin_b6 / other
+  title            TEXT NOT NULL,     -- 简短标签（用于一图秀泳道，如 氨己烯酸一线 / ACTH静脉冲击 / 泼尼松龙阶梯减停 / 3:1生酮饮食）
+  regimen_text     TEXT,              -- 完整医嘱方案原话
   start_date       TEXT NOT NULL,
   end_date         TEXT,              -- NULL 表示进行中
-  session_count    INTEGER,           -- 内镜/硬化/输血次数
-  cycle_count      INTEGER,           -- 随访周期数
-  cumulative_note  TEXT,              -- 谷浓度目标 / 博来霉素累计剂量 / 保留肠管说明等备注
-  status_text      TEXT,              -- 已完成 / 进行中 / 计划中 / 维持随访中
+  session_count    INTEGER,           -- 注射/冲击天数或复查次数
+  cycle_count      INTEGER,           -- 随访周数或疗程月数
+  cumulative_note  TEXT,              -- 14天评估结果 / VGB 累计月数 / 激素减停阶梯说明等备注
+  status_text      TEXT,              -- 已完成 / 进行中 / 计划中 / 阶梯减停中
   org              TEXT,
   note             TEXT,
   is_private       INTEGER NOT NULL DEFAULT 0,
@@ -151,35 +151,36 @@ CREATE TABLE IF NOT EXISTS treatment_courses (
   created_on       TEXT
 );
 
-/* 4. 消化道出血与便潜血临床分级（0–4 离散评分）及小肠套叠急腹症预警日志 */
-CREATE TABLE IF NOT EXISTS gi_bleed_logs (
+/* 4. 觉醒期成串痉挛发作与家庭视频打卡日志 */
+CREATE TABLE IF NOT EXISTS spasm_cluster_logs (
   id                  INTEGER PRIMARY KEY AUTOINCREMENT,
   profile_key         TEXT NOT NULL REFERENCES subjects(profile_key),
   logged_on           TEXT NOT NULL,
-  bleed_score         INTEGER,         -- 0–4 分离散量表（一图秀只画离散节点，不连线）
-  fobt_result         TEXT,            -- negative / positive_fit / melena / hematochezia / not_done
-  stool_color_note    TEXT,            -- 大便颜色与性状观察（注意区分口服铁剂黑绿便 vs 柏油黑便）
-  intussusception_flag INTEGER DEFAULT 0, -- 是否出现突发阵发性剧痛/呕吐/果酱样便疑似肠套叠（0 否 / 1 是）
-  transfusion_units   REAL,            -- 本次红细胞输注单位（U，未输血为 NULL）
-  emergency_flag      INTEGER DEFAULT 0, -- 是否触发急诊提示（0 否 / 1 是）
+  cluster_count       INTEGER,         -- 当日成串痉挛总串数（串/d）
+  spasms_per_cluster  INTEGER,         -- 单串平均/最大点头抱球下数
+  wake_timing_note    TEXT,            -- 发作时段（刚睡醒 / 欲睡前 / 喂奶后）
+  semiology_note      TEXT,            -- 动作表现（点头拥抱屈曲 / 伸展 / 眼上翻 / 发作后哭闹）
+  video_file_ref      TEXT,            -- 本地家庭视频文件名参考（如 2026-10-12-morning.mp4）
+  emergency_flag      INTEGER DEFAULT 0, -- 是否出现持续惊厥 >5 分钟或急诊就医（0 否 / 1 是）
   note                TEXT,
   is_private          INTEGER NOT NULL DEFAULT 0,
   ver                 INTEGER NOT NULL DEFAULT 1,
   superseded_by       INTEGER
 );
 
-/* 5. LIC 凝血消耗、静脉石血栓与围内镜/围术期 LMWH 桥接抗凝防线日志 */
-CREATE TABLE IF NOT EXISTS lic_coag_logs (
+/* 5. ACTH / 大剂量泼尼松龙四防安全（血压、血钾、血糖、隐匿感染与活疫苗禁令）日志 */
+CREATE TABLE IF NOT EXISTS acth_steroid_safety_logs (
   id                    INTEGER PRIMARY KEY AUTOINCREMENT,
   profile_key           TEXT NOT NULL REFERENCES subjects(profile_key),
   logged_on             TEXT NOT NULL,
-  d_dimer_feu           REAL,            -- D-二聚体（μg/mL FEU）
-  fibrinogen_gl         REAL,            -- 血浆纤维蛋白原（g/L，Clauss 法）
-  hemoglobin_gl         REAL,            -- 血红蛋白（g/L）
-  anticoag_regimen_text TEXT,            -- LMWH / DOAC 抗凝方案原话（如 依诺肝素围小肠镜桥接 10 天）
-  phlebolith_flare_flag INTEGER DEFAULT 0, -- 是否伴疼痛性静脉石/浅静脉炎（0 否 / 1 是）
-  peri_proc_flag        INTEGER DEFAULT 0, -- 是否处于围内镜或围手术期（0 否 / 1 是）
-  bleeding_note         TEXT,            -- 皮肤/黏膜或消化道出血观察备注
+  bp_systolic_mmhg      REAL,            -- 安静收缩压（mmHg，警惕 >105–110）
+  bp_diastolic_mmhg     REAL,            -- 安静舒张压（mmHg）
+  fasting_glucose_mmol  REAL,            -- 空腹血糖（mmol/L，警惕 >7.0 或生酮期 <3.3）
+  serum_potassium_mmol  REAL,            -- 血清钾（mmol/L，警惕 <3.5 或 ≤3.0 危象）
+  steroid_regimen_text  TEXT,            -- 当前 ACTH 或泼尼松龙剂量与减停阶段原话
+  infection_watch_flag  INTEGER DEFAULT 0, -- 是否出现呼吸急促/吃奶骤减/萎靡等无热隐匿感染红旗（0 否 / 1 是）
+  vaccine_hold_flag     INTEGER DEFAULT 1, -- 是否处于减毒活疫苗禁忌期（0 否 / 1 是）
+  cardiac_gi_note       TEXT,            -- 心超室间隔厚度、补钾护胃与大便潜血观察备注
   org                   TEXT,
   note                  TEXT,
   is_private            INTEGER NOT NULL DEFAULT 0,
@@ -187,17 +188,17 @@ CREATE TABLE IF NOT EXISTS lic_coag_logs (
   superseded_by         INTEGER
 );
 
-/* 6. 西罗莫司（Sirolimus）全血谷浓度 TDM、血脂代谢与感染/活疫苗防线日志 */
-CREATE TABLE IF NOT EXISTS sirolimus_tdm_logs (
+/* 6. 氨己烯酸（Vigabatrin）累积疗程、视网膜 ERG/眼底与脑 MRI T2 基底节随访日志 */
+CREATE TABLE IF NOT EXISTS vigabatrin_vision_logs (
   id                   INTEGER PRIMARY KEY AUTOINCREMENT,
   profile_key          TEXT NOT NULL REFERENCES subjects(profile_key),
   assessed_on          TEXT NOT NULL,
-  trough_ng_ml         REAL,            -- 全血谷浓度（ng/mL，参考窗 5.0–15.0）
-  triglycerides_mmol   REAL,            -- 空腹甘油三酯（mmol/L）
-  dose_regimen_text    TEXT,            -- 当前剂型与剂量原话（如 口服液 0.8 mg/m² q12h）
-  stomatitis_note      TEXT,            -- 口腔黏膜炎/溃疡与无酒精含漱护理记录
-  infection_vax_note   TEXT,            -- 发热感染期停药沟通、禁种减毒活疫苗与 CYP3A4/西柚核对
-  pcp_prophylaxis_note TEXT,            -- 复方磺胺甲噁唑（TMP-SMX）PCP 预防记录
+  vgb_daily_dose_mg    REAL,            -- 当日总剂量（mg/d）
+  weight_kg            REAL,            -- 同期体重（kg，用于核对 mg/kg/d）
+  cumulative_months    REAL,            -- 氨己烯酸累计用药月数（关注 6–9 个月评估窗口）
+  erg_visual_note      TEXT,            -- 闪光 ERG / 眼底检查与日常追视撞物观察原话
+  mri_t2_basal_note    TEXT,            -- 头颅 MRI T2/DWI 丘脑与基底节信号（VABAM）随访原话
+  movement_sleep_note  TEXT,            -- 是否伴新发肌张力障碍、震颤或明显嗜睡
   org                  TEXT,
   note                 TEXT,
   is_private           INTEGER NOT NULL DEFAULT 0,
@@ -205,22 +206,21 @@ CREATE TABLE IF NOT EXISTS sirolimus_tdm_logs (
   superseded_by        INTEGER
 );
 
-/* 7. 静脉/口服补铁与红细胞输注支持日志 */
-CREATE TABLE IF NOT EXISTS iron_transfusion_logs (
-  id               INTEGER PRIMARY KEY AUTOINCREMENT,
-  profile_key      TEXT NOT NULL REFERENCES subjects(profile_key),
-  logged_on        TEXT NOT NULL,
-  support_kind     TEXT NOT NULL,     -- oral_iron / iv_iron / prbc_transfusion
-  regimen_or_units TEXT,              -- 铁剂方案（如 静脉蔗糖铁 200mg / 多糖铁复合物）或输注悬浮红细胞单位
-  pre_hb_gl        REAL,              -- 干预前 Hb（g/L）
-  post_hb_gl       REAL,              -- 干预后复查 Hb（g/L）
-  ferritin_ng_ml   REAL,              -- 同期血清铁蛋白（ng/mL）
-  fit_note         TEXT,              -- 免疫法便潜血（FIT）与血磷/耐受观察备注
-  org              TEXT,
-  note             TEXT,
-  is_private       INTEGER NOT NULL DEFAULT 0,
-  ver              INTEGER NOT NULL DEFAULT 1,
-  superseded_by    INTEGER
+/* 7. 神经发育商（DQ）与婴儿里程碑（追视、逗笑、抬头、翻身、独坐）追踪日志 */
+CREATE TABLE IF NOT EXISTS dev_milestone_logs (
+  id                 INTEGER PRIMARY KEY AUTOINCREMENT,
+  profile_key        TEXT NOT NULL REFERENCES subjects(profile_key),
+  logged_on          TEXT NOT NULL,
+  scale_kind         TEXT NOT NULL,     -- gesell / bayley / parent_milestone
+  dq_score           REAL,              -- 发育商评分（分，常见参考 85–115）
+  eye_contact_note   TEXT,              -- 眼神追视与社交逗笑观察
+  gross_motor_note   TEXT,              -- 抬头、翻身、独坐、抓握等大运动/精细运动观察
+  rehab_plan_note    TEXT,              -- 小儿康复科/早期干预训练备注
+  org                TEXT,
+  note               TEXT,
+  is_private         INTEGER NOT NULL DEFAULT 0,
+  ver                INTEGER NOT NULL DEFAULT 1,
+  superseded_by      INTEGER
 );
 
 /* ---------- 四、私密感受、复诊准备与临床试验（4） ---------- */
@@ -229,11 +229,11 @@ CREATE TABLE IF NOT EXISTS iron_transfusion_logs (
 CREATE TABLE IF NOT EXISTS feelings_logs (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   profile_key   TEXT NOT NULL REFERENCES subjects(profile_key),
-  kind          TEXT NOT NULL,   -- feel / bleed_anxiety / appearance_stress / family
+  kind          TEXT NOT NULL,   -- feel / spasm_anxiety / dev_worry / family
   noted_on      TEXT NOT NULL,
-  topic         TEXT,            -- 黑便与输血焦虑 / 皮肤蓝疱社交困扰 / 复查小肠镜前压力 / 照护沟通
+  topic         TEXT,            -- 痉挛发作焦虑 / 激素期夜哭照护压力 / 复查V-EEG前紧张 / 家庭沟通
   body          TEXT NOT NULL,
-  author        TEXT,            -- 本人 / 家长
+  author        TEXT,            -- 妈妈 / 爸爸 / 家长
   is_private    INTEGER NOT NULL DEFAULT 1,
   ver           INTEGER NOT NULL DEFAULT 1,
   superseded_by INTEGER
@@ -245,7 +245,7 @@ CREATE TABLE IF NOT EXISTS visit_prep_items (
   profile_key         TEXT NOT NULL REFERENCES subjects(profile_key),
   item_kind           TEXT NOT NULL, -- question / checklist / reminder
   content             TEXT NOT NULL,
-  source_ref          TEXT,          -- 来源说明（如 Hb 与铁蛋白回升 / 纤维蛋白原低值 / 西罗莫司谷浓度调整）
+  source_ref          TEXT,          -- 来源说明（如 14天V-EEG BASED评分 / ACTH血钾血压 / VGB满6个月评估）
   selected_for_export INTEGER NOT NULL DEFAULT 1,
   added_on            TEXT,
   answered_on         TEXT,          -- NULL = 待问
@@ -274,7 +274,7 @@ CREATE TABLE IF NOT EXISTS trials_matches (
   UNIQUE (profile_key, nct_id)
 );
 
-/* 患者/照护者看法（恒不为结论） */
+/* 家长/照护者看法（恒不为结论） */
 CREATE TABLE IF NOT EXISTS viewpoints (
   id            INTEGER PRIMARY KEY AUTOINCREMENT,
   profile_key   TEXT NOT NULL REFERENCES subjects(profile_key),
@@ -293,7 +293,7 @@ CREATE TABLE IF NOT EXISTS reports (
   profile_key   TEXT NOT NULL REFERENCES subjects(profile_key),
   report_key    TEXT,
   title         TEXT NOT NULL,
-  kind          TEXT,            -- 病灶组织TEK分子检测 / 胶囊与小肠镜报告 / 贫血铁代谢与LIC凝血 / 西罗莫司TDM与血脂
+  kind          TEXT,            -- 家系WES基因报告 / 清醒+睡眠V-EEG(BASED) / 头颅MRI(含VGB监测) / ACTH血压电解质化验 / 眼科ERG与发育量表
   reported_on   TEXT,
   source_state  TEXT,            -- 原件已登记 / 官方入口 / 未取得原件 / 仅题录
   key_finding   TEXT,            -- 报告原话摘录
@@ -386,13 +386,13 @@ CREATE TABLE IF NOT EXISTS app_setting (
 /* ---------- 六、查询索引 ---------- */
 
 CREATE INDEX IF NOT EXISTS idx_lab_profile_metric ON lab_results(profile_key, metric_key, measured_on);
-CREATE INDEX IF NOT EXISTS idx_brbns_genetics_profile ON brbns_genetics(profile_key, specimen_date);
-CREATE INDEX IF NOT EXISTS idx_gi_endo_profile ON gi_endoscopy_assessments(profile_key, assessed_on);
+CREATE INDEX IF NOT EXISTS idx_west_genetics_profile ON west_genetics_etiology(profile_key, specimen_date);
+CREATE INDEX IF NOT EXISTS idx_eeg_mri_profile ON eeg_mri_assessments(profile_key, assessed_on);
 CREATE INDEX IF NOT EXISTS idx_treatments_profile ON treatment_courses(profile_key, start_date);
-CREATE INDEX IF NOT EXISTS idx_gi_bleed_profile ON gi_bleed_logs(profile_key, logged_on);
-CREATE INDEX IF NOT EXISTS idx_lic_coag_profile ON lic_coag_logs(profile_key, logged_on);
-CREATE INDEX IF NOT EXISTS idx_sirolimus_tdm_profile ON sirolimus_tdm_logs(profile_key, assessed_on);
-CREATE INDEX IF NOT EXISTS idx_iron_transfusion_profile ON iron_transfusion_logs(profile_key, logged_on);
+CREATE INDEX IF NOT EXISTS idx_spasm_cluster_profile ON spasm_cluster_logs(profile_key, logged_on);
+CREATE INDEX IF NOT EXISTS idx_acth_safety_profile ON acth_steroid_safety_logs(profile_key, logged_on);
+CREATE INDEX IF NOT EXISTS idx_vgb_vision_profile ON vigabatrin_vision_logs(profile_key, assessed_on);
+CREATE INDEX IF NOT EXISTS idx_dev_milestone_profile ON dev_milestone_logs(profile_key, logged_on);
 CREATE INDEX IF NOT EXISTS idx_feelings_profile ON feelings_logs(profile_key, noted_on, is_private);
 CREATE INDEX IF NOT EXISTS idx_visits_profile ON visit_prep_items(profile_key, added_on);
 CREATE INDEX IF NOT EXISTS idx_trials_profile ON trials_matches(profile_key, is_saved);

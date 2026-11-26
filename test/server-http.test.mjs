@@ -11,7 +11,7 @@ import { version, displayVersion, build as buildDate } from '../lib/version.js'
 const PUBLIC_DIR = join(dirname(fileURLToPath(import.meta.url)), '..', 'public')
 
 test('HTTP 服务与 REST API 闭环：health / bootstrap / trials / subjects / records', async () => {
-  const dir = mkdtempSync(join(tmpdir(), 'brbns-http-'))
+  const dir = mkdtempSync(join(tmpdir(), 'west-http-'))
   const wb = new Workbench({ root: dir })
   wb.open()
   const handler = createHandler({

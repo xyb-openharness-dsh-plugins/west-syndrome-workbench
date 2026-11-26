@@ -161,7 +161,7 @@ export class Workbench {
     const cands = extractObservationCandidates(source, dateHint ?? null)
     const stored = this.mineruStoreCandidates(batchRowId, cands, 'local:' + String(name || ''))
     this.db.prepare("UPDATE import_batches SET status = ? WHERE id = ? AND status = 'pending'").run(stored.length ? 'partial' : 'failed', batchRowId)
-    return { ok: true, candidates: stored, note: stored.length ? '本机抽取完成：候选进入待核对队列（in_use=0）' : '本机抽取 0 条（未检出 BRBNS 8 项核心指标）' }
+    return { ok: true, candidates: stored, note: stored.length ? '本机抽取完成：候选进入待核对队列（in_use=0）' : '本机抽取 0 条（未检出 West 综合征 / IESS 8 项核心指标）' }
   }
 
   async mineruCloudExtract({ batchRowId, profileKey, name, bytesB64, dateHint } = {}) {
@@ -254,7 +254,7 @@ export class Workbench {
       profiles: Number(this.db.prepare('SELECT COUNT(*) c FROM subjects').get().c),
       metrics: Number(this.db.prepare('SELECT COUNT(*) c FROM metric_defs').get().c),
       labs: Number(this.db.prepare('SELECT COUNT(*) c FROM lab_results').get().c),
-      genetics: Number(this.db.prepare('SELECT COUNT(*) c FROM brbns_genetics').get().c),
+      genetics: Number(this.db.prepare('SELECT COUNT(*) c FROM west_genetics_etiology').get().c),
       hasDemo: hasDemoData(this.db),
     }
   }
