@@ -1,0 +1,39 @@
+{
+  "slug": "west-syndrome",
+  "snapshotDate": "2026-11-26",
+  "recordCount": 35,
+  "chinaSiteCount": 0,
+  "sourceStatuses": [
+    {
+      "id": "ctgov-is",
+      "query": "Infantile Spasms",
+      "totalCount": 49,
+      "fetched": 40,
+      "kept": 33
+    },
+    {
+      "id": "ctgov-west",
+      "query": "West Syndrome",
+      "totalCount": 108,
+      "fetched": 40,
+      "kept": 0
+    },
+    {
+      "id": "ctgov-iess",
+      "query": "Epileptic Spasms / IESS",
+      "totalCount": 15,
+      "fetched": 15,
+      "kept": 2
+    }
+  ],
+  "files": {
+    "jsonl": {
+      "path": "research/west-syndrome/trials.jsonl",
+      "sha256": "c6f5348a332342192e6427ff8dc89e2ee25e5204adedf46f1caa82dff94a24be"
+    },
+    "sqlite": {
+      "path": "research/west-syndrome/trials.sqlite",
+      "sha256": "d864f094b23378a717918320e24f99fba9a2c83f35213cc355102a2a7f1a58c5"
+    }
+  }
+}

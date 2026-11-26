@@ -1,0 +1,832 @@
+{
+  "snapshotDate": "2026-11-26",
+  "total": 35,
+  "records": [
+    {
+      "nctId": "NCT03347526",
+      "title": "A Novel Approach to Infantile Spasms",
+      "fullTitle": "A Novel Approach to Infantile Spasms: Combined Cosyntropin Injectable Suspension, 1 mg/mL and Vigabatrin Induction Therapy",
+      "conditions": [
+        "Infantile Spasm"
+      ],
+      "interventions": [
+        "Cosyntropin Injectable Suspension, 1 mg/mL",
+        "Cosyntropin Injectable Suspension 1 MG/ML + vigabatrin",
+        "Vigabatrin"
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "SUSPENDED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT03347526",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT00968136",
+      "title": "Short-term Ketogenic Diet as Compared With Conventional Long-term Trial in Refractory Infantile Spasms: A Randomized, Controlled Study",
+      "fullTitle": "Short-term Ketogenic Diet as Compared With Conventional Long-term Trial in Refractory Infantile Spasms: A Randomized, Controlled Study",
+      "conditions": [
+        "Infantile Spasms"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT00968136",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT02299115",
+      "title": "Prednisolone Versus Vigabatrin in the First-line Treatment of Infantile Spasms",
+      "fullTitle": "Prednisolone vs. Vigabatrin in the First-line Treatment of Infantile Spasms",
+      "conditions": [
+        "Infantile Spasms"
+      ],
+      "interventions": [
+        "Prednisolone",
+        "Vigabatrin"
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "WITHDRAWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT02299115",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT01367964",
+      "title": "Prevention of West Syndrome With Low-dose Adrenocorticotropin Hormone (ACTH)",
+      "fullTitle": "Early Treatment of Infants at High Risk of Developing West Syndrome With Low-dose Adrenocorticotropin Hormone (ACTH)",
+      "conditions": [
+        "West Syndrome"
+      ],
+      "interventions": [
+        "adrenocorticotropin hormone"
+      ],
+      "phases": [
+        "NA"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "TERMINATED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT01367964",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT06201897",
+      "title": "Cortical Excitability in West Syndrome Using Transcranial Magnetic Stimulation",
+      "fullTitle": "Comparison of Pre- and Post- Therapy Real Time Cortical Excitability in West Syndrome Using Transcranial Magnetic Stimulation: A Longitudinal Cohort Study",
+      "conditions": [
+        "West Syndrome"
+      ],
+      "interventions": [
+        "ACTH/Oral Steroids"
+      ],
+      "phases": [
+        "PHASE2",
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "UNKNOWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT06201897",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT01723787",
+      "title": "Genetic Studies in Patients and Families With Infantile Spasms",
+      "fullTitle": "Genetic Studies in Patients and Families With Infantile Spasms",
+      "conditions": [
+        "Infantile Spasms"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT01723787",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT06700811",
+      "title": "Ketogenic Diet for Prevention of Epileptic Spasms in Infantile Onset Genetic Epilepsies",
+      "fullTitle": "Phase 1 Study of Ketogenic Diet for Prevention of Epileptic Spasms in Infantile Onset Genetic Epilepsies",
+      "conditions": [
+        "Developmental and Epileptic Encephalopathies",
+        "Epileptic Spasms",
+        "Genetic Epilepsy",
+        "Neonatal and Infant Epilepsy"
+      ],
+      "interventions": [
+        "Ketogenic diet"
+      ],
+      "phases": [
+        "PHASE1"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "TERMINATED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT06700811",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT04485104",
+      "title": "Assessment of Adjunctive Cannabidiol Oral Solution (GWP42003-P) in Children With Tuberous Sclerosis Complex (TSC), Dravet Syndrome (DS), or Lennox-Gastaut Syndrome (LGS) Who Experience Inadequately-controlled Seizures",
+      "fullTitle": "An Open-label, Single-arm Study to Assess the Safety, Pharmacokinetics, and Efficacy of Adjunctive Cannabidiol Oral Solution (GWP42003-P) in Participants With Tuberous Sclerosis Complex (Age 1 Month to < 2 Years of Age), Dravet Syndrome (1 Year to < 2 Years of Age), or Lennox-Gastaut Syndrome (1 Year to < 2 Years of Age) Who Experience Inadequately-controlled Seizures",
+      "conditions": [
+        "Seizure in Participants With Tuberous Sclerosis Complex",
+        "Seizure in Participants With Dravet Syndrome",
+        "Seizure in Participants With Lennox-Gastaut Syndrome"
+      ],
+      "interventions": [
+        "GWP42003-P"
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "TERMINATED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT04485104",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT06315829",
+      "title": "Artificial Intelligence-based Video Analysis to Detect Infantile Spasms",
+      "fullTitle": "A Machine Learning Approach to Infantile Spasms Recognition in Video Recordings",
+      "conditions": [
+        "Infantile Spasms"
+      ],
+      "interventions": [
+        "Spasm Vision"
+      ],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT06315829",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT01575639",
+      "title": "Prednisolone in Infantile Spasms- High Dose Versus Usual Dose",
+      "fullTitle": "Randomized Trial of High Dose (4mg/kg) Versus Usual Dose (2mg/kg) Oral Prednisolone in the Treatment of Infantile Spasms.",
+      "conditions": [
+        "Infantile Spasms",
+        "West Syndrome"
+      ],
+      "interventions": [
+        "Oral prednisolone"
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT01575639",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT03876444",
+      "title": "Intravenous Methylprednisolone Versus Oral Prednisolone for Infantile Spasms",
+      "fullTitle": "Intravenous Methylprednisolone Versus High Dose Oral Prednisolone for the Treatment of Infantile Spasms: a Randomized Open-labelled Trial",
+      "conditions": [
+        "Infantile Spasm"
+      ],
+      "interventions": [
+        "Intravenous Methylprednisolone",
+        "Oral Pednisolone"
+      ],
+      "phases": [
+        "PHASE2",
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "UNKNOWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT03876444",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT02551731",
+      "title": "Cannabidiol Oral Solution for Treatment of Refractory Infantile Spasms",
+      "fullTitle": "A Phase 2 Study to Assess the Efficacy and Safety of Cannabidiol Oral Solution for the Treatment of Refractory Infantile Spasms",
+      "conditions": [
+        "Spasms, Infantile"
+      ],
+      "interventions": [
+        "Cannabidiol Oral Solution"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "TERMINATED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT02551731",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT05958160",
+      "title": "Modified Atkins Diet Versus Topiramate In Children With Epileptic Spasms Refractory To Hormonal Treatment: A Randomized Open-Label Study",
+      "fullTitle": "Modified Atkins Diet Versus Topiramate In Children With Epileptic Spasms Refractory To Hormonal Treatment: A Randomized Open-Label Study",
+      "conditions": [
+        "Epileptic Spasms, Failed Hormonal Therapy"
+      ],
+      "interventions": [
+        "Modified Atkins diet",
+        "Topiramate"
+      ],
+      "phases": [
+        "PHASE2",
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "UNKNOWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT05958160",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT04086992",
+      "title": "Decreasing Parental Stress of Caregivers of Infants With Infantile Spasms by Using Telemedicine Technology",
+      "fullTitle": "Decreasing Parental Stress and Costs While Improving Overall Satisfaction of Caregivers of Infants With Infantile Spasms on ACTH Therapy Utilizing Innovative Telemedicine Technology: A Randomized Study",
+      "conditions": [
+        "Infantile Spasms, Non-Intractable"
+      ],
+      "interventions": [
+        "Remote monitoring"
+      ],
+      "phases": [
+        "NA"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "UNKNOWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT04086992",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT02885389",
+      "title": "Molecular Genetics in Infantile Spasms",
+      "fullTitle": "Molecular Characterization of a Cohort of 73 Patients With Infantile Spasms Syndrome",
+      "conditions": [
+        "Infantile Spasms",
+        "West Syndrome"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT02885389",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT05128344",
+      "title": "A Study to Evaluate Safety and Efficacy of AMZ002 Treatment, Compared With Vigabatrin in Participants With Infantile Spasms",
+      "fullTitle": "A Phase 3, Randomized, Open-Label Study to Evaluate the Efficacy and Safety of AMZ002, Compared to Vigabatrin, in the Treatment of Infantile Spasms",
+      "conditions": [
+        "Spasms, Infantile"
+      ],
+      "interventions": [
+        "AMZ002 injectable solution, 0.5mg/mL",
+        "Vigabatrin, oral"
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "WITHDRAWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT05128344",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT00442104",
+      "title": "Open-label Extension to Protocol 1042-0500",
+      "fullTitle": "An Open-label Clinical Study to Evaluate the Safety and Antiepileptic Activity of Ganaxolone in Treatment of Patients Diagnosed With Infantile Spasms.",
+      "conditions": [
+        "Infantile Spasms"
+      ],
+      "interventions": [
+        "Ganaxolone"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "TERMINATED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT00442104",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT05126914",
+      "title": "Multicentre Real-life Follow-up Study of Rare Epileptic Syndromes in Children and Adolescents",
+      "fullTitle": "Multicentre Real-life Follow-up Study of Rare Epileptic Syndromes in Children and Adolescents",
+      "conditions": [
+        "Epilepsy",
+        "West Syndrome",
+        "Dravet Syndrome"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT05126914",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT01006811",
+      "title": "Use of the Modified Atkins Diet in Infantile Spasms",
+      "fullTitle": "Efficacy and Tolerability of the Modified Atkins Diet in Patients With Infantile Spasms: a Pilot Study.",
+      "conditions": [
+        "Infantile Spasms"
+      ],
+      "interventions": [
+        "modified Atkins diet",
+        "modified Atkins diet"
+      ],
+      "phases": [
+        "PHASE2",
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT01006811",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT02954887",
+      "title": "Phase 3 Trial of Cannabidiol (CBD; GWP42003-P) for Infantile Spasms: Open-label Extension Phase (GWPCARE7)",
+      "fullTitle": "A Randomized, Double-blind, Placebo-controlled Trial to Investigate the Efficacy and Safety of Cannabidiol (CBD; GWP42003-P) in Infants With Infantile Spasms Following an Initial Open-label Pilot Study",
+      "conditions": [
+        "Infantile Spasms"
+      ],
+      "interventions": [
+        "GWP42003-P"
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT02954887",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT00552045",
+      "title": "Epilepsy Phenome/Genome Project",
+      "fullTitle": "Epilepsy Phenome/Genome Project: A Phenotype/Genotype Analysis of Epilepsy",
+      "conditions": [
+        "Epilepsy",
+        "Localization-related Epilepsy",
+        "Infantile Spasms",
+        "Lennox-Gastaut Syndrome",
+        "Polymicrogyria",
+        "Periventricular Heterotopias"
+      ],
+      "interventions": [],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT00552045",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT06838559",
+      "title": "Clinical Trial on 7-day Followed by Maintenance Therapy for 10 Weeks vs. 14-day and no Maintenance Course of Prednisolone for the Treatment of Infantile Epileptic Spasms Syndrome (IESS)",
+      "fullTitle": "Multicentre, Randomized, Controlled Clinical Trial on 7-day Followed by Maintenance Therapy for 10 Weeks vs. 14-day and no Maintenance Course of Prednisolone for the Treatment of Infantile Epileptic Spasms Syndrome (IESS)",
+      "conditions": [
+        "Spasms, Infantile",
+        "Prednisolone"
+      ],
+      "interventions": [
+        "Short-Duration Oral Prednisolone with Extended Tapering",
+        "Standard Oral Prednisolone Regimen with Tapering"
+      ],
+      "phases": [
+        "PHASE4"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "ACTIVE_NOT_RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT06838559",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT06819670",
+      "title": "A Study to Prevent Infantile Spasms Relapse",
+      "fullTitle": "A Multicenter Pilot Clinical Trial to Prevent Infantile Spasms Relapse",
+      "conditions": [
+        "Infantile Spasms",
+        "Infantile Epileptic Spasms Syndrome",
+        "West Syndrome"
+      ],
+      "interventions": [
+        "Prednisolone",
+        "Famotidine",
+        "Placebo"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT06819670",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT04302116",
+      "title": "Vigabatrin With High Dose Prednisolone Combination Therapy vs Vigabatrin Alone for Infantile Spasm",
+      "fullTitle": "Efficacy of Vigabatrin With High Dose Prednisolone Combination Therapy Versus Vigabatrin Alone for Infantile Spasm: a Randomized Trial",
+      "conditions": [
+        "Infantile Spasm",
+        "West Syndrome"
+      ],
+      "interventions": [
+        "Combination therapy with vigabatrin and prednisolone",
+        "Vigabatrin Tablets"
+      ],
+      "phases": [
+        "NA"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT04302116",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT02829827",
+      "title": "A Phase 2 Study of Radiprodil in Subjects With Drug-resistant Infantile Spasms (IS)",
+      "fullTitle": "An Open-label Adaptive Study for the Assessment of Safety, Tolerability, Pharmacokinetics, and Efficacy of Multiple Doses of Radiprodil in Subjects With Drug-resistant Infantile Spasms",
+      "conditions": [
+        "Infantile Spasms (IS)"
+      ],
+      "interventions": [
+        "Radiprodil"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "TERMINATED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT02829827",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT05279118",
+      "title": "Ketogenic Diet vs ACTH for the Treatment of Children With West Syndrome",
+      "fullTitle": "Comparison of Efficacy of Ketogenic Diet and ACTH Therapy Among Children With West Syndrome: A Pilot Randomized Control Trial",
+      "conditions": [
+        "Ketogenic Diet",
+        "West Syndrome",
+        "Infantile Spasm",
+        "ACTH"
+      ],
+      "interventions": [
+        "Ketogenic diet",
+        "ACTH"
+      ],
+      "phases": [
+        "PHASE2",
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "UNKNOWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT05279118",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT01073579",
+      "title": "Sabril Patient Registry",
+      "fullTitle": "Sabril Patient Registry",
+      "conditions": [
+        "Infantile Spasms",
+        "Refractory Complex Partial Seizures in Adults"
+      ],
+      "interventions": [
+        "Sabril®"
+      ],
+      "phases": [],
+      "studyType": "观察性研究",
+      "rawStudyType": "OBSERVATIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT01073579",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT03976076",
+      "title": "A Study of Orally Administered JBPOS0101 in Refractory Infantile Spasms Patients",
+      "fullTitle": "A Phase 2 Study to Assess the Safety, Tolerability, Exploratory Efficacy, and Pharmacokinetics of Orally Administered JBPOS0101 for Refractory Infantile Spasms Patients",
+      "conditions": [
+        "Refractory Infantile Spasms"
+      ],
+      "interventions": [
+        "JBPOS0101"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "TERMINATED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT03976076",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT01549288",
+      "title": "Trial of the Modified Atkins Diet in Infantile Spasms Refractory to Hormonal Therapy",
+      "fullTitle": "Evaluation of the Modified Atkins Diet in Children With Infantile Spasms Refractory to Hormonal Therapy: a Randomized Controlled Trial",
+      "conditions": [
+        "Infantile Spasms"
+      ],
+      "interventions": [
+        "modified Atkins diet",
+        "no dietetic input"
+      ],
+      "phases": [
+        "PHASE2",
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "WITHDRAWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT01549288",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT02092883",
+      "title": "Evaluation of Neuroinflammation in Children With Infantile Spasms",
+      "fullTitle": "Neuroinflammation in Children With Infantile Spasms Measured With 11C-PK11195 Positron Emission Tomography: Response to ACTH",
+      "conditions": [
+        "Infantile Spasms"
+      ],
+      "interventions": [
+        "ACTH"
+      ],
+      "phases": [
+        "PHASE4"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT02092883",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT03807141",
+      "title": "Evaluation of the Modified Atkins Diet in Children With Epileptic Spasms",
+      "fullTitle": "Evaluation of the Modified Atkins Diet in Children With Epileptic Spasms Refractory to Hormonal Therapy: A Randomized Controlled Trial",
+      "conditions": [
+        "Epileptic Spasms"
+      ],
+      "interventions": [
+        "Modified Atkins diet"
+      ],
+      "phases": [
+        "PHASE2",
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "UNKNOWN",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT03807141",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT04289467",
+      "title": "Treatment of Refractory Infantile Spasms With Fenfluramine",
+      "fullTitle": "A Phase II Study of Fenfluramine for Treatment of Refractory Infantile Spasms",
+      "conditions": [
+        "Infantile Spasm"
+      ],
+      "interventions": [
+        "Fenfluramine"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT04289467",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT00441896",
+      "title": "A Randomized, Controlled Trial of Ganaxolone in Patients With Infantile Spasms",
+      "fullTitle": "A Double-blind, Placebo-controlled, Dose-ranging Clinical Study to Evaluate the Safety, Tolerability, and Antiepileptic Activity of Ganaxolone in Treatment of Patients With Infantile Spasms",
+      "conditions": [
+        "Infantile Spasms"
+      ],
+      "interventions": [
+        "Ganaxolone",
+        "Placebo"
+      ],
+      "phases": [
+        "PHASE2"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT00441896",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT07010276",
+      "title": "Deep Brain Stimulation vs. Vagus Nerve Stimulation for Epileptic Spasms",
+      "fullTitle": "Centromedian Deep Brain Stimulation vs. Vagus Nerve Stimulation for the Treatment of Drug-Resistant Epilepsy and Epileptic Spasms in Children: A Randomized Trial",
+      "conditions": [
+        "Epilepsy; Seizure"
+      ],
+      "interventions": [
+        "DBS Arm",
+        "VNS arm"
+      ],
+      "phases": [
+        "NA"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "NOT_YET_RECRUITING",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT07010276",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    },
+    {
+      "nctId": "NCT01828437",
+      "title": "Addition of Pyridoxine to Prednisolone in Infantile Spasms",
+      "fullTitle": "Addition of Pyridoxine to Prednisolone in the Treatment of Infantile Spasms: A Randomized Controlled Trial",
+      "conditions": [
+        "Infantile Spasms"
+      ],
+      "interventions": [
+        "Pyridoxine plus prednisolone",
+        "Prednisolone"
+      ],
+      "phases": [
+        "PHASE3"
+      ],
+      "studyType": "干预性研究",
+      "rawStudyType": "INTERVENTIONAL",
+      "overallStatus": "COMPLETED",
+      "statusNote": "未核实，以官方登记页与主诊医生为准 · 快照 2026-11-26",
+      "hasChinaSite": false,
+      "healthyVolunteers": false,
+      "sourceUrl": "https://clinicaltrials.gov/study/NCT01828437",
+      "snapshotDate": "2026-11-26",
+      "isWestSpecific": true
+    }
+  ]
+}
